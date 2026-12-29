@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaismas detektīvi</title>
+<meta name="claude:search" content="An outdoor Christmas photo walk for children and families along a light festival route by the sea. All stops open on a glowing dark-blue map in any order; kids tap a stop, take or pick a photo, and collect stars. Live GPS position with a footprint trail, live distance to the chosen stop and distance walked. The last stop, a cafe, unlocks after all others and ends with confetti, a photo collage and a hot cocoa game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: magical night walk for kids 6 to 8; few words, big icons
+   IDEA: a glowing festival map in deep night blue, stops in any order
+   PICTURE: the map, photo thumbnails lighting up as gold-ringed stars
+   COLOUR and TYPE: night navy, neon violet-pink, gold stars; Nunito 900
+   LAYOUT: one column: star counter, distances, map; stop card as a sheet */
+:root{color-scheme:dark;--bg:#07082a;--card:#12164a;--ink:#f3f1ff;--muted:#a9a8e0;--pink:#ff5fc8;--violet:#6a5cff;--gold:#ffc83d;--red:#e0384f;--green:#1fa56a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1c1f6b,transparent),var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Nunito,system-ui,sans-serif;font-weight:900;line-height:1.05;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit}
+button:focus-visible,label:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{text-transform:uppercase;max-width:640px;margin:0 auto;padding:16px max(4vw,14px) 48px;position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0}
+#sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.2}}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{font-size:clamp(28px,7.5vw,42px);color:var(--gold);text-shadow:0 0 18px rgba(255,200,61,.45)}
+.cnt{flex:none;background:#1b1f6a;border:3px solid var(--gold);border-radius:999px;padding:6px 16px;font-weight:900;font-size:clamp(22px,6vw,30px);color:var(--gold);white-space:nowrap}
+.cnt.bump{animation:bump .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes bump{40%{transform:scale(1.3)}}
+.hint{margin:12px 0 0;font-weight:900;font-size:19px;color:#cfd0ff}
+.hint b{color:var(--gold)}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;fill:currentColor}
+.cnt .ic{color:var(--gold)}
+.areabtn{flex:none;display:flex;align-items:center;gap:6px;border:1px solid #3a3fa0;background:#161a55;color:#fff;border-radius:999px;min-height:48px;padding:6px 14px;font-weight:900;font-size:15px;cursor:pointer;text-transform:uppercase}
+.sub{margin:4px 0 0;font-weight:900;font-size:15px;color:var(--pink)}
+.areas{display:grid;gap:16px;width:min(92vw,460px)}
+.acard{display:flex;align-items:center;gap:16px;text-align:left;border:3px solid #3a3fa0;border-radius:26px;padding:18px;background:#12164a;color:#fff;cursor:pointer;font-weight:900;text-transform:uppercase}
+.acard .ic{width:64px;height:64px;color:var(--gold)}
+.acard b{display:block;font-size:22px;color:var(--gold);line-height:1.1}
+.acard small{display:block;font-size:15px;color:#cfd0ff;margin-top:4px}
+.acard:active{transform:scale(.98)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></g></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></g></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/></g></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+<symbol id="i-spk" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></g></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.8 6 6.6.7-4.9 4.5 1.4 6.5L12 17l-5.9 3.3 1.4-6.5L2.6 9.3l6.6-.7z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 7.6-1.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 10h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="currentColor"/><path d="M16 11.5h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="2"/><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 7.5c-1-1 1-2 0-3.5"/><path d="M12 7.5c-1-1 1-2 0-3.5"/></g></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4.5v13M15 6.5v13" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0c0 5-6.5 11.2-6.5 11.2z" fill="currentColor"/><circle cx="12" cy="10.3" r="2.4" fill="#0b0e3c"/></symbol>
+<symbol id="i-pinx" viewBox="0 0 24 24"><path d="M12 21.5s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0c0 5-6.5 11.2-6.5 11.2z" fill="currentColor"/><path d="M3 3l18 18" stroke="#e0384f" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-imgx" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M4 18l5-5 4 4 3-3 4 4"/></g><path d="M3 3l18 18" stroke="#e0384f" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-feet" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="8" cy="14" rx="2.6" ry="4"/><circle cx="8" cy="7.6" r="1.6"/><ellipse cx="16" cy="10" rx="2.6" ry="4"/><circle cx="16" cy="3.8" r="1.6"/></g></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></g><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="1.5" fill="currentColor"/><rect x="3" y="7" width="18" height="4" rx="1.2" fill="currentColor"/><path d="M12 7v13" stroke="#0b0e3c" stroke-width="2"/><path d="M12 7c-2-4-6-3-5-1 .6 1 3 1 5 1zm0 0c2-4 6-3 5-1-.6 1-3 1-5 1z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="i-hat" viewBox="0 0 24 24"><path d="M3.5 18c1-7 5-12.5 11-12.5 2.5 0 4 2 4.5 4l-2 .5C16 9 15 8 14 8.5c-2.5 1.5-4 5-4.5 9.5z" fill="#e0384f"/><rect x="2.5" y="16.5" width="14" height="4" rx="2" fill="#fff"/><circle cx="18.6" cy="11" r="2.2" fill="#fff"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l2 7.5L21.5 12 14 14.5 12 22l-2-7.5L2.5 12 10 9.5z" fill="currentColor"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v8M8.8 12l3.2 3.2 3.2-3.2"/></g></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M5 11l1.8-4.2A2 2 0 0 1 8.6 5.5h6.8a2 2 0 0 1 1.8 1.3L19 11h.5a1.5 1.5 0 0 1 1.5 1.5V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3.5A1.5 1.5 0 0 1 4.5 11z" fill="currentColor"/><circle cx="7.5" cy="17.5" r="2" fill="#0b0e3c" stroke="currentColor" stroke-width="1.5"/><circle cx="16.5" cy="17.5" r="2" fill="#0b0e3c" stroke="currentColor" stroke-width="1.5"/><path d="M7.2 10.5l1.2-3h7.2l1.2 3z" fill="#0b0e3c"/></symbol>
+<symbol id="i-cream" viewBox="0 0 24 24"><path d="M5 15h14l-2 6H7z" fill="currentColor" opacity=".55"/><path d="M6 15c-1.5-2 .5-4 2.5-3.5C8 9 10.5 7.5 12 9c0-3 4-3.5 4.5-.5 2-.5 3.5 2 1.5 3.5 1.5 1 .5 3-1 3z" fill="currentColor"/></symbol>
+<symbol id="i-mallow" viewBox="0 0 24 24"><rect x="3.5" y="9" width="8" height="8" rx="2.2" fill="currentColor"/><rect x="12.5" y="6" width="8" height="8" rx="2.2" fill="currentColor" opacity=".7"/></symbol>
+<symbol id="i-spoon" viewBox="0 0 24 24"><ellipse cx="15.5" cy="7" rx="3.5" ry="4.5" transform="rotate(40 15.5 7)" fill="currentColor"/><path d="M13 10L4.5 19.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="i-sip" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><circle cx="9" cy="10" r="1.3" fill="#0b0e3c"/><circle cx="15" cy="10" r="1.3" fill="#0b0e3c"/><path d="M7.5 13.5a4.5 4.5 0 0 0 9 0z" fill="#0b0e3c"/><path d="M12 16.5c1 0 2 .5 2 1.5" stroke="#e0384f" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-tower" viewBox="0 0 24 24"><path d="M9 21V10h6v11zM7.5 10l1-4h7l1 4z" fill="currentColor"/><path d="M12 6V2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-area" viewBox="0 0 24 24"><g fill="currentColor"><rect x="3" y="11" width="6" height="10" rx="1"/><rect x="10" y="5" width="5" height="16" rx="1"/><rect x="16" y="9" width="5" height="12" rx="1"/></g></symbol>
+</defs></svg>
+<div id="sky" aria-hidden="true"></div>
+<div class="wrap">
+<header>
+  <div><h1>Gaismas detektīvi</h1><p class="sub" id="areaName"></p></div>
+  <div class="cnt" id="cnt" aria-live="polite"></div>
+</header>
+<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="areabtn" id="areaBtn" type="button"><svg class="ic"><use href="#i-area"/></svg> Mainīt vietu</button></div>
+<p class="hint" id="hint"></p>
+
+<style>
+.card{margin-top:14px;background:var(--card);border:1px solid #2a2f86;border-radius:26px;padding:22px 20px 24px;box-shadow:0 0 0 1px rgba(255,95,200,.08),0 18px 40px rgba(0,0,0,.35)}
+.step{font-weight:900;color:var(--pink);font-size:15px}
+.card h2{font-size:clamp(26px,6.5vw,34px);margin-top:2px;color:var(--gold)}
+.clue{font-size:19px;margin:14px 0 0;font-weight:800}
+.preview{width:100%;max-height:min(300px,30vh);object-fit:cover;border-radius:18px;display:block}
+.sbox .pbtn{min-height:min(120px,15vh)}
+.sbox .clue{margin-top:10px}
+.file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.cocoa{margin-top:16px;background:radial-gradient(circle at 50% 40%,#2a2370,#12164a 70%);border-radius:22px;padding:10px 10px 14px}
+.cocoa svg{display:block;width:100%;max-width:340px;margin:0 auto;cursor:pointer}
+.sip{text-align:center;font-weight:900;font-size:18px;margin:4px 0 10px;color:var(--gold);min-height:1.4em}
+.cbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cbtns button{border:1px solid #3a3fa0;background:#1b1f6a;color:#fff;border-radius:14px;min-height:56px;font-weight:900;font-size:16px;cursor:pointer;text-transform:uppercase}
+.cbtns button:active{transform:scale(.96)}
+.cbtns .drink{grid-column:1/-1;background:linear-gradient(90deg,#8a4b2a,#c26a3a);border:0;min-height:60px;font-size:19px}
+.steam{animation:steam 3s ease-in-out infinite;opacity:0}
+.steam.b{animation-delay:1s}.steam.c{animation-delay:2s}
+@keyframes steam{0%{transform:translateY(20px);opacity:0}30%{opacity:.7}100%{transform:translateY(-40px);opacity:0}}
+.bob{animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.stir{animation:stir .9s ease-in-out 2;transform-origin:150px 210px}
+@keyframes stir{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.swirl{animation:sw 1.8s linear;transform-origin:150px 0;transform-box:fill-box}
+@keyframes sw{to{transform:rotate(360deg)}}
+.album{display:grid;gap:10px;margin-top:18px}
+.album h3{font-size:26px;color:var(--gold)}
+.colimg{width:100%;border-radius:16px;display:block}
+.again{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:12px;border:0;border-radius:18px;min-height:64px;font-size:20px;font-weight:900;cursor:pointer;text-transform:uppercase;background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff}
+.info{min-height:1.5em;margin:6px 6px 0;font-size:14px;font-weight:800;color:var(--muted)}
+</style>
+<main class="card" id="final" hidden aria-live="polite">
+  <div class="step" id="finalCnt"></div>
+  <h2>Dārgums atrasts!</h2>
+  <p class="clue" id="finalTxt"></p>
+  <div class="album" id="album"></div>
+  <div class="cocoa" id="cocoa">
+    <svg id="mug" viewBox="0 0 300 300" role="img" aria-label="Ziemassvētku kakao krūze"></svg>
+    <p class="sip" id="sipTxt"></p>
+    <div class="cbtns">
+      <button type="button" data-a="cream"><svg class="ic" aria-hidden="true"><use href="#i-cream"/></svg> Krējums</button>
+      <button type="button" data-a="mallow"><svg class="ic" aria-hidden="true"><use href="#i-mallow"/></svg> Zefīri</button>
+      <button type="button" data-a="sprinkle"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg> Kaisīt</button>
+      <button type="button" data-a="stir"><svg class="ic" aria-hidden="true"><use href="#i-spoon"/></svg> Samaisīt</button>
+      <button type="button" data-a="sip" class="drink"><svg class="ic" aria-hidden="true"><use href="#i-sip"/></svg> <span>Iedzert malku</span></button>
+    </div>
+  </div>
+  <button class="again" id="againBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-redo"/></svg> <span>Spēlēt vēlreiz</span></button>
+</main>
+
+<style>
+.prog{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:#0d1040;border:1px solid #2a2f86;border-radius:18px;padding:12px 14px}
+.tile small{display:block;font-size:13px;font-weight:800;color:var(--muted)}
+.tile b{display:block;font-size:clamp(24px,6.5vw,32px);font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b.pk{color:var(--pink)}
+.bar{grid-column:1/-1;height:16px;border-radius:9px;background:#1b1f5e;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--pink),var(--gold));box-shadow:0 0 14px var(--pink);transition:width .8s}
+.gps{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gbtn{border:1px solid #3a3fa0;background:#161a55;color:#fff;border-radius:16px;min-height:56px;padding:8px 16px;font-weight:900;font-size:18px;cursor:pointer;text-transform:uppercase}
+.gps span{font-size:15px;font-weight:800;color:var(--muted)}
+.gerr{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:18px;background:#2a1f6e;border:2px solid var(--gold)}
+
+.gerr button{margin-left:auto;border:0;border-radius:16px;min-width:76px;min-height:64px;font-size:34px;cursor:pointer;background:var(--gold)}
+.away{grid-column:1/-1;margin:0;padding:12px 14px;border-radius:16px;background:#2a1f6e;border:2px solid var(--gold);color:var(--gold);font-weight:900;font-size:16px;line-height:1.35}
+</style>
+<section class="prog" aria-label="Ceļš">
+  <div class="tile"><small><svg class="ic" aria-hidden="true"><use href="#i-feet"/></svg> Noiets</small><b id="doneKm">0 m</b><small id="ofKm"></small></div>
+  <div class="tile"><small id="nextLbl"></small><b class="pk" id="nextM">–</b><small id="nextT"></small></div>
+  <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+  <div class="gps"><button class="gbtn" id="gpsBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg> <span>Rādīt, kur esmu</span></button><span id="gpsTxt"></span></div>
+  <div class="gerr" id="gpsErr" hidden><svg class="ic" style="width:48px;height:48px;color:#fff" aria-hidden="true"><use href="#i-pinx"/></svg><button type="button" id="gpsRetry" aria-label="Mēģināt vēlreiz"><svg class="ic" style="width:40px;height:40px;color:#1b1f6a"><use href="#i-redo"/></svg></button></div>
+  <p class="away" id="away" hidden><svg class="ic" aria-hidden="true"><use href="#i-hat"/></svg> <span id="awayTxt"></span></p>
+</section>
+
+<style>
+.map{margin-top:14px;background:#0a0c33;border:1px solid #2a2f86;border-radius:26px;padding:10px;overflow:hidden}
+#map{display:block;width:100%;height:auto;touch-action:manipulation}
+.map text{font-family:Nunito,system-ui,sans-serif;font-weight:900;paint-order:stroke;stroke:#0a0c33;stroke-width:10px}
+.pulse{animation:pl 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pl{from{transform:scale(.5);opacity:1}to{transform:scale(2.2);opacity:0}}
+.blink{animation:bl 1s ease-in-out infinite}
+@keyframes bl{50%{opacity:.35}}
+.popin{animation:popin .7s cubic-bezier(.2,1.7,.4,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes popin{from{transform:scale(0)}}
+.stop{cursor:pointer}
+</style>
+<section class="map" aria-label="Karte">
+  <svg id="map" role="img" aria-label="Karte ar vietām Majoros un Dzintaros"></svg>
+  <p class="info" id="info"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> Pieskaries vietai kartē</p>
+</section>
+
+<style>
+/* sheet, overlays */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(4,5,26,.78);display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));text-transform:uppercase}
+.sbox{position:relative;width:100%;max-width:600px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card);border:2px solid #3a3fa0;border-radius:30px;padding:22px 18px 24px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:popup .25s ease-out}
+@keyframes popup{from{transform:scale(.92);opacity:0}}
+.x{position:absolute;right:12px;top:12px;width:60px;height:60px;border-radius:50%;border:0;background:#1b1f6a;color:#fff;font-size:28px;cursor:pointer}
+.snum{font-weight:900;color:var(--pink);font-size:16px}
+.sbox h2{font-size:clamp(26px,7vw,34px);color:var(--gold);padding-right:66px;margin-top:2px}
+.say .ic{width:44px;height:44px}
+.say{position:relative;transition:background .2s,transform .1s}
+.say:active{transform:scale(.92)}
+.say.playing{background:var(--pink);color:#fff;box-shadow:0 0 26px rgba(255,95,200,.8)}
+.say.playing::before,.say.playing::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:4px solid var(--pink);animation:ring 1.4s ease-out infinite;pointer-events:none}
+.say.playing::after{animation-delay:.7s}
+@keyframes ring{from{transform:scale(.9);opacity:.9}to{transform:scale(1.6);opacity:0}}
+.x .ic{width:26px;height:26px}
+.bigic{width:84px;height:84px;color:#cfd0ff}
+.ovbtn .ic{width:46px;height:46px;color:#1b1f6a}
+.ovic .ic{width:min(36vw,150px);height:min(36vw,150px)}
+.cbtns .ic{width:24px;height:24px;color:var(--gold)}
+.cbtns .drink .ic{color:#ffe7c2}
+.again .ic{width:28px;height:28px}
+.gbtn .ic{color:var(--pink)}
+.away .ic{width:30px;height:30px}
+.say{display:flex;align-items:center;justify-content:center;margin-top:12px;width:84px;height:84px;border-radius:50%;border:0;background:var(--gold);color:#1b1f6a;cursor:pointer;box-shadow:0 0 22px rgba(255,200,61,.5)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.pick.one{grid-template-columns:1fr}
+.pbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;border:0;border-radius:24px;cursor:pointer;color:#fff;background:linear-gradient(160deg,var(--violet),var(--pink));box-shadow:0 0 22px rgba(255,95,200,.35);font-weight:900}
+.pbtn .ic{width:56px;height:56px}
+.pbtn small{font-size:15px;opacity:.9}
+.pbtn.ok{background:linear-gradient(160deg,#25c07c,var(--green))}
+.pbtn:active{transform:scale(.97)}
+.err{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:18px}
+
+.ov{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 45%,rgba(52,36,128,.98),rgba(4,5,26,.99));text-transform:uppercase}
+.bigstar{border:0;background:none;cursor:pointer;width:min(70vw,300px);height:min(70vw,300px);padding:0;animation:starin .8s cubic-bezier(.2,1.6,.4,1) both}
+.bigstar svg{width:100%;height:100%;filter:drop-shadow(0 0 30px rgba(255,200,61,.8));animation:glow 1.6s ease-in-out .8s infinite}
+@keyframes starin{from{transform:scale(0) rotate(-90deg)}}
+@keyframes glow{50%{transform:scale(1.07)}}
+.ovcnt{font-weight:900;font-size:clamp(30px,9vw,44px);color:var(--gold)}
+.ovic{font-size:min(36vw,150px);line-height:1;animation:starin .8s cubic-bezier(.2,1.6,.4,1) both}
+.ovtxt{font-weight:900;font-size:clamp(28px,8vw,40px);color:var(--gold);text-align:center;padding:0 20px}
+.ovbtn{border:0;border-radius:24px;min-width:140px;min-height:84px;font-size:44px;cursor:pointer;background:var(--gold)}
+.party{position:fixed;inset:0;z-index:70;overflow:hidden;display:grid;place-items:center;background:rgba(7,8,42,.6);cursor:pointer}
+.party b{font:900 clamp(34px,9vw,64px)/1.05 Nunito,system-ui,sans-serif;color:var(--gold);text-align:center;text-shadow:0 0 24px var(--pink),0 4px 0 #7a1a5c;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both;padding:0 20px;text-transform:uppercase}
+@keyframes pop{from{transform:scale(.2) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.party i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:conf linear forwards}
+.party s{position:absolute;width:40px;height:40px;color:#ffc83d;text-decoration:none;animation:fw 1.4s ease-out forwards;opacity:0}
+@keyframes conf{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes fw{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.4);opacity:0}}
+</style>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="sbox">
+    <button class="x" id="shX" type="button" aria-label="Aizvērt"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <div class="snum" id="shNum"></div>
+    <h2 id="shTitle"></h2>
+    <button class="say" id="shSay" type="button" hidden aria-label="Klausīties pavedienu"><svg class="ic" aria-hidden="true"><use href="#i-spk"/></svg></button>
+    <p class="clue" id="shClue"></p>
+    <div id="shPick" class="pick">
+      <label class="pbtn" for="inCam"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg><small>Kamera</small></label>
+      <label class="pbtn" for="inGal"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg><small>Galerija</small></label>
+    </div>
+    <div id="shPrev" hidden>
+      <img id="shImg" class="preview" alt="Tava bilde" style="margin-top:16px">
+      <div class="pick"><button class="pbtn ok" id="shOk" type="button"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><small>Labi</small></button><button class="pbtn" id="shRe" type="button"><svg class="ic" aria-hidden="true"><use href="#i-redo"/></svg><small>Vēlreiz</small></button></div>
+    </div>
+    <div id="shDone" hidden>
+      <img id="shDoneImg" class="preview" alt="Jūsu bilde" style="margin-top:16px">
+      <div class="pick one"><button class="pbtn" id="shRedo" type="button"><svg class="ic" aria-hidden="true"><use href="#i-redo"/></svg><small>Jauna bilde</small></button></div>
+    </div>
+    <div id="shErr" class="err" hidden><svg class="ic bigic" aria-hidden="true"><use href="#i-imgx"/></svg><button class="ovbtn" id="shErrBtn" type="button" aria-label="Mēģināt vēlreiz"><svg class="ic" aria-hidden="true"><use href="#i-redo"/></svg></button></div>
+  </div>
+</div>
+<input class="file" type="file" accept="image/*" capture="environment" id="inCam" tabindex="-1">
+<input class="file" type="file" accept="image/*" id="inGal" tabindex="-1">
+
+<div class="ov" id="starOv" hidden role="dialog" aria-modal="true">
+  <button class="bigstar" id="bigStar" type="button" aria-label="Zvaigzne iegūta! Pieskaries, lai turpinātu"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="sg" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#e09a00"/></radialGradient></defs><polygon points="100,8 124,72 192,74 138,116 158,184 100,145 42,184 62,116 8,74 76,72" fill="url(#sg)" stroke="#a87700" stroke-width="6" stroke-linejoin="round"/></svg></button>
+  <div class="ovcnt" id="ovCnt"></div>
+</div>
+<div class="ov" id="lockOv" hidden role="dialog" aria-modal="true">
+  <div class="ovic" aria-hidden="true" style="position:relative;color:var(--gold)"><svg class="ic"><use href="#i-cup"/></svg><svg class="ic" style="position:absolute;right:-18%;top:-12%;width:45%;height:45%;color:#cfd0ff"><use href="#i-lock"/></svg></div>
+  <div class="ovtxt" id="lockTxt"></div>
+  <button class="ovbtn" id="lockOk" type="button" aria-label="Labi"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></button>
+</div>
+<div class="ov" id="unlOv" hidden role="dialog" aria-modal="true">
+  <div class="ovic" id="unlIc" aria-hidden="true" style="color:var(--gold)"><svg class="ic"><use href="#i-lock"/></svg></div>
+  <div class="ovtxt" id="unlTxt"></div>
+  <button class="ovbtn" id="unlOk" type="button" aria-label="Uz karti"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg></button>
+</div>
+<div class="ov" id="areaOv" hidden role="dialog" aria-modal="true" aria-labelledby="areaH">
+  <div class="ovic" aria-hidden="true" style="color:var(--gold)"><svg class="ic"><use href="#i-map"/></svg></div>
+  <div class="ovtxt" id="areaH">Kur spēlēsim?</div>
+  <div class="areas" id="areaList"></div>
+</div>
+<div class="ov" id="introOv" hidden role="dialog" aria-modal="true" aria-labelledby="introH">
+  <div class="ovic" aria-hidden="true"><svg class="ic"><use href="#i-hat"/></svg></div>
+  <div class="ovtxt" id="introH">Gaismas detektīvi</div>
+  <button class="say" id="introSay" type="button" hidden aria-label="Klausīties"><svg class="ic" aria-hidden="true"><use href="#i-spk"/></svg></button>
+  <p class="clue" id="introTxt" style="max-width:520px;padding:0 22px;text-align:center"></p>
+  <button class="ovbtn" id="introGo" type="button" aria-label="Sākam"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button>
+</div>
+
+<style>
+.parent{text-transform:none;margin-top:28px;background:#0d1040;border-radius:20px;padding:4px 16px}
+.parent summary{cursor:pointer;font-weight:900;padding:14px 0;min-height:44px;color:var(--gold)}
+.parent p,.parent li{font-size:15px;color:var(--muted)}
+.parent ol{padding-left:20px}
+.row{margin-bottom:16px}.row h4{margin:0 0 4px;font-size:15px}
+.row textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid #3a3fa0;padding:10px;font-size:16px;background:#07082a;color:var(--ink)}
+.arow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.arow button{border:1px solid #3a3fa0;background:#1b1f6a;color:#fff;border-radius:12px;min-height:44px;padding:6px 12px;font-weight:900;cursor:pointer}
+.arow button.rec{background:var(--red);border:0}
+.arow span{font-size:14px;color:var(--muted)}
+.sm{border:0;border-radius:12px;min-height:44px;padding:8px 14px;font-weight:900;cursor:pointer;background:var(--red);color:#fff;margin:0 8px 14px 0}
+.gpsdbg{font-family:ui-monospace,monospace;font-size:14px;color:#cfd0ff;background:#07082a;border-radius:10px;padding:8px 10px}
+</style>
+<details class="parent" id="parent" hidden>
+  <summary>Vecākiem: teksti, balss un restarts</summary>
+  <p id="pInfo"></p>
+  <h4>Balss visiem, kas atver saiti</h4>
+  <p>Ieraksti zemāk glabājas tikai šajā telefonā. Lai tos dzirdētu arī citi: ierunā visus, spied "Nosūtīt ierakstus", nosūti failus Claude čatā, un tie tiks ielikti pašā spēlē.</p>
+  <button class="sm" id="expBtn" type="button" style="background:#1fa56a">Nosūtīt ierakstus</button><span id="expTxt" style="font-size:14px;color:var(--muted)"></span>
+  <button class="sm" id="resetBtn" type="button">Sākt spēli no sākuma</button>
+  <button class="sm" id="textsBtn" type="button" style="background:#3a3fa0">Atjaunot tekstus</button>
+  <h4>GPS pārbaude</h4>
+  <div class="gpsdbg" id="gpsDbg">GPS izslēgts</div>
+  <ol>
+    <li>Majoros ieslēdz "Rādīt, kur esmu" un atļauj atrašanās vietu.</li>
+    <li>Pagaidi, līdz precizitāte ir ±35 m vai mazāk. Zilais punkts ir tur, kur stāvi.</li>
+    <li>Izvēlies vietu kartē un ej uz to. "Līdz" skaitlim jāsamazinās, kartē redzama līnija līdz vietai.</li>
+    <li>Noej ~100 m. "Noiets" palielinās par ~100 m, kartē paliek pēdiņas.</li>
+    <li>Pastāvi uz vietas 1 minūti. "Noiets" nedrīkst augt vairāk par dažiem metriem.</li>
+    <li>Pārlādē lapu. Zvaigznes, bildes, pēdiņas un "Noiets" paliek.</li>
+  </ol>
+  <h4>Ievads</h4>
+  <div class="row" id="rowIntro"></div>
+  <div id="rows"></div>
+</details>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* coordinates: x=(lon-23.79)*1e5, y=(lat-56.96)*1e5 ; from OpenStreetMap */
+/* places: x=(lon-23.79)*1e5, y=(lat-56.96)*1e5 */
+const ll=(lat,lon)=>[Math.round((lon-23.79)*1e5*10)/10,Math.round((lat-56.96)*1e5*10)/10];
+const R='820,1147 1048,1094 1117,1087 1054,1177 968,1274 817,1248 805,1236 813,1235 819,1219 813,1235 805,1236 837,1286 862,1307 852,1311 927,1315 943,1337 976,1275 1408,1353 1404,1431 1344,1431 1404,1431 1395,1598 1422,1603 1421,1610 2125,1732 2171,1723 2164,1736 2207,1740 2204,1745 2185,1742 2181,1749 2199,1753 2186,1775 2163,1777 2160,1797 2143,1802 2117,1863 2124,1867 2124,1877 2224,1953 2208,1951 2398,1975 2446,1886 2502,1810 2629,1840 2644,1827 2762,1853 2863,1724 2869,1725 2885,1708 2891,1687 3005,1705 3074,1706 3100,1652 3074,1706 3005,1705 2891,1687 2912,1655 2910,1640 2923,1619 2923,1594 2866,1542 2861,1529 2865,1521 2847,1505 2853,1500 2831,1486 2736,1502 2695,1518 2572,1608 2487,1578 2319,1543 2333,1516 2321,1513 1852,1430 1844,1443'.split(' ').map(s=>s.split(',').map(Number));
+const ST=[['Jomas iela','2315,1512 669,1225'],['','566,1204 654,1227'],['','505,1216 566,1204'],['Lienes iela','1419,1121 1991,1219'],['Turaidas iela','2482,993 2468,1009 2425,1169'],['','2376,1330 2334,1471'],['','2176,1713 2110,1855'],['','2418,1190 2421,1179'],['','1721,1655 1858,1421 2020,1224'],['','2084,1122 2196,932'],['','2507,1310 2657,1343'],['','3065,1458 3053,1469 3065,1479 3183,1533'],['','2456,1720 2200,1661'],['','1458,1127 1309,1318'],['','1256,1361 1266,1327'],['','1899,1203 1743,1391 1709,1405'],['','1929,1099 2043,905'],['','1623,1662 1557,1782'],['','1568,1146 1455,1349'],['','1395,1598 1406,1375'],['','1403,1765 1418,1743 1417,1710'],['','766,1241 721,1158'],['','793,1493 805,1258'],['','3056,1357 2721,1274 2410,1214'],['','1331,1107 1178,1293'],['','1439,968 1391,1039'],['','1777,1182 1624,1366']].map(([n,s])=>[n,s.split(' ').map(q=>q.split(',').map(Number))]);
+const OLD=['Ho-ho-ho! Sveiki, Gaismas detektīvi! Šovakar Jūrmalā iedegušās burvju gaismas, un mani elfi tās paslēpa pa visu pilsētu. Jūs esat pie Majoru stacijas. Pirmais uzdevums: nofotografējiet vilcienu vai stacijas pulksteni un spiediet "Iesniegt"!','Ejiet uz Jomas ielu un atrodiet pašu lielāko egli pilsētā – tā ir 18 metrus augsta! Nofotografējieties pie tās. Kādā krāsā mirdz tās gaismas?','Blakus ir Jūrmalas Kultūras centrs. Uz tā sienas dzīvo burvju gaismas stāsts! Noskatieties un nofotografējiet savu mīļāko brīdi.','Ejiet pa Jomas ielu tālāk. Uz augstas viesnīcas sienas Ziemassvētku brīnums atdzīvojas! Ko jūs tur redzat? Nofotografējiet!','Tagad garāks gabals! Ejiet līdz Dzintaru koncertzālei. Uz tās sienas ir gaismas stāsts – ar QR kodu jūs paši varat izvēlēties, kuru stāstu rādīt!','Ejiet pa Turaidas ielu līdz pašai jūrai. Te gaismas pamostas, kad jūs kustaties! Palēkājiet, pamājiet un nofotografējiet, kas notiek!','Ejiet uz Dzintaru mežaparku un atrodiet augstu skatu torni. Tur spēlējas lāzeru gaismas! Saskaitiet, cik krāsas jūs redzat.','Mežaparkā dzīvo Ziemassvētku vecītis! Atrodiet viņa namiņu un pasveiciniet rūķus. Nofotografējiet namiņu!','Pēdējais pavediens! Ejiet atpakaļ uz Jomas ielu, līdz kafejnīcai, kurai ir mazas bites vārds. Tur jūs gaida dārgums – karsts kakao! Nofotografējiet kafejnīcu!'];
+/* Kauguri–Sloka streets, coast and rivers from OpenStreetMap (© OpenStreetMap contributors), x=(lon-23.79)*1e5, y=(lat-56.96)*1e5 */
+const KMAP={"S":[[[-17956,-43],[-17964,7],[-17943,25],[-17944,30],[-17997,54],[-18041,81]],[[-17342,112],[-17362,81]],[[-17297,-1325],[-17285,-1339],[-16928,-1603]],[[-18892,278],[-18891,271],[-18920,226],[-18895,217],[-18892,152],[-18890,145],[-18866,124],[-18860,107],[-18850,-83]],[[-18004,-303],[-18023,-261]],[[-17632,-435],[-17006,-353]],[[-17010,-1025],[-17024,-1007],[-17130,-807],[-17314,-396]],[[-18858,69],[-18762,73]],[[-18508,216],[-18584,223]],[[-18328,-60],[-18343,48],[-18295,50],[-18285,-17]],[[-18070,-1614],[-17539,-1993]],[[-18416,-613],[-18414,-618],[-18284,-600],[-18256,-591]],[[-17129,-1107],[-17098,-1124],[-17000,-1209],[-16930,-1202],[-16915,-1198],[-16590,-986],[-16532,-956],[-15698,-837],[-15681,-838]],[[-16573,-295],[-16605,-222],[-16606,-208],[-16512,-58]],[[-17351,-312],[-17281,-303],[-17265,-318],[-17236,-318],[-17179,-298],[-17071,-291]],[[-17363,-285],[-17228,-267],[-17212,-255],[-17210,-249],[-17214,-227],[-17210,-211],[-17225,-204],[-17223,-183],[-17175,-170],[-17156,-169],[-17075,-185]],[[-18892,152],[-18943,152]],[[-18036,-231],[-18051,-232],[-18175,-206],[-18182,-202],[-18203,-156],[-18211,-147],[-18232,-135],[-18265,-126],[-18327,-131],[-18399,-115],[-18548,-136],[-18714,-141]],[[-18416,-356],[-18062,-310]],[[-18520,-132],[-18499,-174],[-18490,-180],[-18438,-195],[-18359,-188],[-18305,-191],[-18259,-212],[-18218,-281],[-18160,-298],[-18075,-287],[-18062,-310]],[[-16575,-561],[-17359,-665]],[[-17688,-998],[-17632,-985],[-17539,-984],[-17475,-971],[-17419,-971],[-17382,-964]],[[-17555,-1291],[-17563,-1273]],[[-19958,-116],[-19896,-122],[-18763,-79]],[[-17359,533],[-17381,513],[-17549,329],[-17568,316],[-17796,204]],[[-17531,346],[-17396,325],[-17320,307],[-17160,289],[-17055,292],[-16942,286]],[[-17437,331],[-17516,218]],[[-17253,299],[-17238,288],[-17208,281]],[[-17351,-312],[-17424,-146]],[[-18484,-259],[-18351,-245],[-18377,-189]],[[-18649,-218],[-18807,-250]],[[-18264,-514],[-18249,-547],[-18210,-562],[-18094,-547]],[[-16573,-295],[-16183,-239],[-16057,-225]],[[-17928,-469],[-17668,-437]],[[-17851,-638],[-17702,-619]],[[-17240,-559],[-16629,-476]],[[-18436,-358],[-18484,-259],[-18600,-274]],[[-17700,-264],[-17561,-249]],[[-17458,-71],[-17678,-100],[-17751,-91],[-17771,-94]],[[-18225,-1041],[-18172,-991],[-18147,-982],[-17845,-939]],[[-16509,-701],[-15617,-581],[-15572,-580]],[[-17471,-766],[-18127,-848]],[[-17557,-884],[-17400,-1052]],[[-17111,-108],[-17111,-108]],[[-17275,-479],[-17578,-515]],[[-16828,-746],[-17006,-353]],[[-16537,-642],[-17166,-726]],[[-17410,-671],[-17502,-682]],[[-17730,-183],[-18042,-220]],[[-16651,-394],[-16967,-440],[-16991,-441],[-17275,-479]],[[-17589,-167],[-17558,-241],[-17561,-249]],[[-18531,357],[-18515,377]],[[-18143,667],[-18132,661],[-18095,625],[-18050,592],[-17982,529],[-17887,478]],[[-19235,452],[-19180,426],[-19138,415],[-19050,372]],[[-18403,-63],[-18421,64],[-18404,114]],[[-18404,114],[-18055,73]],[[-19027,395],[-18985,448]],[[-17685,-1148],[-17622,-1142]],[[-17622,-1142],[-17362,-1109]],[[-15612,-672],[-15638,-671],[-16363,-770],[-16704,-818],[-16717,-828]],[[-16700,-835],[-16545,-960]],[[-16837,-1146],[-17010,-1025]],[[-16290,-1113],[-16376,-1006],[-16408,-937]],[[-16897,-948],[-16597,-1166]],[[-16641,-1134],[-16472,-1018],[-16376,-1006]],[[-17801,-2095],[-18317,-1735]],[[-18439,-1767],[-18416,-1768],[-18396,-1764],[-18317,-1735]],[[-18752,736],[-18708,753],[-18610,768],[-18598,773],[-18561,805],[-18532,836]],[[-17130,-807],[-16790,-742],[-16509,-701]],[[-18456,-1916],[-17544,-1560]],[[-17555,-1697],[-17280,-1894]],[[-18354,-2004],[-17818,-1796],[-17237,-1580]],[[-16835,-1394],[-16907,-1407],[-16938,-1401],[-16961,-1402],[-16979,-1412]],[[-18228,-2122],[-17932,-2004]],[[-18072,-2060],[-18223,-1953]],[[-17868,-2048],[-18208,-2186]],[[-17679,-1463],[-17421,-1647]],[[-16428,-1652],[-15693,-1422],[-15674,-1406]],[[-16043,-1607],[-16200,-1485],[-16305,-1419],[-16607,-1314]],[[-16746,-1530],[-16797,-1427]],[[-18130,291],[-18136,295],[-18136,305],[-18118,334]],[[-18034,271],[-18003,314]],[[-17920,248],[-17770,470]],[[-18700,393],[-18683,409],[-18602,429],[-18587,436]],[[-18296,462],[-18346,392]],[[-16606,-208],[-16732,-226]],[[-17055,292],[-17052,323],[-17067,365],[-17070,382]],[[-18802,486],[-18660,694]],[[-17112,237],[-17216,87]],[[-18551,671],[-18714,435]],[[-18320,621],[-18330,627],[-18660,694],[-18692,706],[-18752,736]],[[-18436,713],[-18494,741]],[[-18248,757],[-18312,723],[-18404,692],[-18445,656],[-18447,650]],[[-18464,397],[-18459,414],[-18320,614],[-18320,621]],[[-16532,-387],[-16016,-318]],[[-16554,-127],[-16348,-166],[-16308,-180],[-16204,-200],[-16183,-239],[-16163,-286]],[[-16430,-152],[-16448,-182],[-16473,-211],[-16476,-222],[-16432,-319]],[[-16584,21],[-16577,37],[-16542,79],[-16518,119]],[[-16446,28],[-16363,27],[-16326,30],[-16311,35],[-16271,85],[-16206,189]],[[-17988,-1244],[-18518,-1501]],[[-17834,-1260],[-18435,-1547]],[[-17974,-1328],[-17936,-1356]],[[-17931,-1307],[-17931,-1298],[-17938,-1291],[-18155,-1251],[-18168,-1244],[-18175,-1205],[-18201,-1118],[-18207,-1109],[-18218,-1063]],[[-18806,-1095],[-18225,-1041]],[[-18682,-1453],[-18758,-1329],[-18796,-1242],[-18796,-1231],[-18822,-1222],[-18832,-1203],[-18835,-1115],[-18827,-1099],[-18806,-1095]],[[-18175,-1205],[-18060,-1236],[-17830,-1260],[-17642,-1289]],[[-18168,-1244],[-18638,-1473]],[[-18768,-1301],[-18168,-1244]],[[-18543,-1281],[-18512,-1388],[-18507,-1396],[-18496,-1402]],[[-18604,-1456],[-18590,-1458],[-18561,-1473],[-18444,-1546],[-18435,-1547]],[[-18303,-1484],[-18234,-1514]],[[-18796,-1231],[-18185,-1177]],[[-17932,-2004],[-17674,-1900]],[[-17801,-2095],[-18100,-2298],[-18188,-2326],[-18201,-2335],[-18207,-2370]],[[-17061,-1809],[-17265,-1888]],[[-17492,-1394],[-17502,-1386],[-17527,-1344]],[[-16800,-1553],[-16677,-1653]],[[-18522,-1844],[-18477,-1897],[-18354,-2004],[-18305,-2040],[-18274,-2090],[-18228,-2122],[-18208,-2186]],[[-17109,-1674],[-16746,-1530]],[[-16400,-1269],[-16464,-1267],[-16479,-1262]],[[-17506,-2011],[-17502,-2038],[-17510,-2046],[-17643,-2121],[-17860,-2224],[-17891,-2224],[-17949,-2196]],[[-16797,-1427],[-16835,-1394],[-16894,-1335]],[[-16607,-1314],[-16428,-1239]],[[-16936,-1749],[-16952,-1740],[-17083,-1703]],[[-16979,-1412],[-16973,-1426],[-16947,-1457],[-16906,-1478],[-16833,-1565]],[[-16394,104],[-16450,113],[-16733,142],[-16805,167],[-16825,183],[-16850,191],[-16878,197],[-16995,205],[-17044,214],[-17112,237],[-17125,244],[-17128,260],[-17208,281]],[[-16878,197],[-16865,215],[-16859,233],[-16860,252],[-16868,281],[-16942,286]],[[-16322,205],[-16329,200],[-16475,-16],[-16493,-31],[-16512,-58]],[[-16805,167],[-16881,111],[-16922,72]],[[-16922,72],[-16952,35]],[[-16642,132],[-16596,192],[-16554,255]],[[-17284,170],[-17667,250],[-17686,258]],[[-17744,231],[-17771,247],[-17786,249]],[[-15819,-1177],[-15833,-1221],[-15832,-1351],[-15835,-1361],[-16211,-1478],[-16936,-1749]],[[-17887,478],[-17836,482],[-17770,470]],[[-18941,687],[-19107,732],[-19271,754]],[[-18517,853],[-18466,885]],[[-18382,811],[-18198,737],[-18126,727],[-18137,676],[-18143,667]],[[-18818,654],[-18941,687]],[[-18118,334],[-17982,529]],[[-18214,91],[-18217,110],[-18323,156],[-18349,135],[-18364,109]],[[-18517,853],[-18559,868],[-18605,864],[-18650,870],[-18693,894],[-18733,905],[-18741,910],[-18737,921],[-18684,947],[-18661,964]],[[-17907,490],[-17841,529]],[[-18130,291],[-17813,230]],[[-18003,314],[-17887,478]],[[-18264,-514],[-18365,-523],[-18393,-529],[-18418,-509],[-18431,-505],[-18518,-515],[-18565,-506]],[[-18029,-571],[-18062,-507],[-18082,-506],[-18168,-487],[-18198,-450],[-18270,-447],[-18296,-402],[-18354,-384],[-18405,-385],[-18419,-391],[-18383,-457],[-18278,-486],[-18264,-514]],[[-17906,150],[-18000,186],[-18009,199],[-18076,242]],[[-18343,48],[-18344,61],[-18330,105]],[[-18193,266],[-17971,220],[-17906,182],[-17867,170]],[[-18222,272],[-18226,244],[-18203,221],[-18131,207]],[[-18362,194],[-18317,186]],[[-18173,-53],[-18177,-32],[-18183,-27],[-18106,79],[-18082,145],[-18000,186]],[[-18009,199],[-17971,220]],[[-18194,140],[-18096,99]],[[-18203,140],[-18166,142],[-18131,207],[-18118,223]],[[-18858,17],[-18768,18]],[[-18226,244],[-18239,236],[-18267,227]],[[-18231,118],[-18203,140],[-18188,178],[-18195,213],[-18203,221]],[[-18746,160],[-18670,158],[-18663,162],[-18653,236]],[[-18854,-36],[-18767,-35]],[[-18449,290],[-18430,286]],[[-18062,-507],[-18098,-428],[-18104,-426],[-18152,-322]],[[-18123,-380],[-17979,-360]],[[-18630,233],[-18627,237],[-18611,301],[-18621,305],[-18639,324],[-18657,328]],[[-18118,223],[-18193,266],[-18237,275]],[[-18436,713],[-18370,763],[-18330,789]],[[-18955,877],[-18952,915],[-18959,982],[-18947,1000],[-18951,1020],[-18958,1031]],[[-18783,709],[-18890,746],[-18916,760],[-18926,772],[-18929,786],[-18927,803],[-18932,810],[-18981,837]],[[-18126,727],[-18119,757]],[[-17280,176],[-17329,110]],[[-18087,-121],[-18164,-100],[-18189,-100],[-18238,-108],[-18254,-128]],[[-17502,-769],[-17499,-776],[-17503,-782],[-17496,-798],[-17478,-795]],[[-18196,-630],[-18227,-644],[-18330,-657]],[[-18807,338],[-18791,343]],[[-18008,-795],[-18111,-817],[-18117,-802],[-18095,-799],[-18083,-801],[-18073,-809]],[[-17966,-386],[-17759,-361]],[[-16690,-310],[-16509,-701],[-16408,-937]],[[-18928,-44],[-19108,-52]],[[-19310,-678],[-19247,-630],[-19088,-532],[-19038,-493],[-19009,-464],[-18990,-425],[-18976,-366],[-18946,-275],[-18931,-258],[-18807,-250]],[[-18618,-140],[-18591,-198],[-18551,-209],[-18526,-265]],[[-18245,-598],[-17610,-519]],[[-18562,96],[-18569,146],[-18527,145]],[[-18218,-1063],[-18225,-1041]],[[-18558,222],[-18569,200],[-18572,164],[-18569,146],[-18666,160]],[[-17757,-714],[-17735,-761],[-17724,-767],[-17711,-797]],[[-18539,343],[-18561,341],[-18639,324]],[[-18933,19],[-18930,11],[-18928,-51],[-18919,-85]],[[-19637,-29],[-19618,-36],[-19607,-87],[-19628,-101]],[[-18526,335],[-18539,343]],[[-19186,19],[-19121,15],[-18933,19],[-18935,30],[-18926,66],[-18925,87]],[[-17585,-1019],[-17573,-1051],[-17574,-1088],[-17643,-1098]],[[-17625,-896],[-17614,-821],[-17558,-819]],[[-18464,270],[-18533,289],[-18611,301]],[[-17597,-694],[-17560,-764]],[[-18391,316],[-18405,293],[-18430,286]],[[-18866,124],[-18754,121]],[[-18695,158],[-18695,96],[-18562,96],[-18561,92],[-18551,87],[-18532,87]],[[-19467,91],[-19434,61]],[[-19703,5],[-19641,6]],[[-19253,247],[-19190,242]],[[-18063,-745],[-18205,-766],[-18209,-757],[-18204,-754],[-18152,-748],[-18145,-749],[-18137,-756]],[[-17667,-703],[-17633,-787]],[[-19041,274],[-19012,227]],[[-17866,-817],[-17838,-876],[-17820,-874],[-17793,-927]],[[-17553,-984],[-17577,-928],[-17589,-924],[-17628,-929]],[[-18207,-1109],[-18834,-1165]],[[-18927,213],[-18938,217],[-18981,261],[-18989,318],[-19030,321]],[[-19121,15],[-19104,-93]],[[-17700,-264],[-17960,-297]],[[-18183,-27],[-18333,-35]],[[-18449,290],[-18487,326]],[[-18421,-619],[-18315,-694],[-18308,-695]],[[-18317,186],[-18285,230]],[[-19641,6],[-19639,23],[-19630,37],[-19617,46]],[[-17526,-981],[-17494,-1041],[-17467,-1071],[-17417,-1057]],[[-18611,301],[-18533,327],[-18526,335],[-18499,331],[-18487,326]],[[-19266,-87],[-19287,-83],[-19298,-74],[-19296,9],[-19268,8]],[[-18532,87],[-18532,74]],[[-18098,-428],[-17956,-407]],[[-18675,-51],[-18675,-48],[-18646,-43],[-18479,-38],[-18475,-66]],[[-17223,-99],[-17230,-85],[-17242,-82],[-17368,-98],[-17440,-112]],[[-19190,242],[-19195,258],[-19189,276]],[[-18931,-258],[-18883,-202],[-18880,-192],[-18896,-172],[-18897,-164],[-18891,-151]],[[-17717,-709],[-17707,-720],[-17698,-742],[-17687,-751],[-17668,-791]],[[-17621,-861],[-17510,-840],[-17494,-872]],[[-19617,46],[-19386,117],[-19333,119],[-19326,145],[-19293,147]],[[-17518,-685],[-17814,-722]],[[-17450,-999],[-17463,-1003],[-17466,-1008],[-17417,-1057],[-17400,-1052]],[[-18295,50],[-18300,57],[-18344,61]],[[-17528,-772],[-17560,-764],[-17571,-778]],[[-17948,-426],[-17971,-376]],[[-17894,-544],[-17904,-523]],[[-18095,-104],[-18109,-71]],[[-18059,-182],[-18075,-147]],[[-17979,-360],[-17988,-339]],[[-17934,-457],[-17948,-426]],[[-17997,-318],[-18004,-303]],[[-17726,-915],[-17733,-900]],[[-18087,-121],[-18095,-104]],[[-17563,-1273],[-17572,-1252]],[[-18030,-244],[-18059,-182]],[[-17971,-376],[-17979,-360]],[[-17904,-523],[-17934,-457]],[[-17988,-339],[-17997,-318]],[[-18075,-147],[-18087,-121]],[[-18023,-261],[-18030,-244]],[[-19628,-106],[-19641,6],[-19580,45]],[[-20063,-1022],[-20093,-1069],[-20100,-1090],[-20153,-1414],[-20063,-1611],[-19991,-1755],[-19957,-1786],[-19949,-1806],[-19936,-1821],[-19855,-1864],[-19797,-1885]],[[-19773,-1954],[-20058,-2040],[-20076,-2052],[-20099,-2081],[-20095,-2090],[-19970,-2146],[-19940,-2163],[-19928,-2164]],[[-19326,-1728],[-19565,-1881],[-19595,-1905]],[[-19794,-1987],[-19773,-1994],[-19737,-1998],[-19656,-2001],[-19285,-2036]],[[-19504,-1674],[-19811,-1879]],[[-19396,-2025],[-19037,-1790]],[[-19563,-2010],[-19616,-2198],[-19616,-2204],[-19609,-2213]],[[-19782,-1991],[-19854,-2238]],[[-19792,-1899],[-19780,-1923],[-19773,-1954]],[[-19792,-1899],[-20001,-1966]],[[-19104,-1750],[-19232,-1831],[-19355,-1913],[-19367,-1925],[-19376,-1927],[-19506,-2014]],[[-19893,-1846],[-19615,-1663]],[[-19690,-2000],[-19769,-2258]],[[-19622,-2004],[-19490,-1917],[-19475,-1912],[-19378,-1850],[-19333,-1814],[-19205,-1729]],[[-19398,-1687],[-19713,-1895]],[[-19797,-2295],[-19761,-2290],[-19369,-2088],[-18897,-1785]],[[-16462,-685],[-16225,-593],[-15944,-491]],[[-17174,-935],[-17155,-978]],[[-17365,-781],[-17369,-791],[-17345,-845]],[[-17189,-673],[-17244,-681],[-17249,-685],[-17248,-698],[-17292,-707],[-17297,-719],[-17287,-742]],[[-16944,-854],[-17005,-860],[-17093,-876]],[[-17441,-411],[-17432,-417],[-17393,-430],[-17348,-422],[-17301,-423]],[[-16926,-1000],[-16880,-973]],[[-17059,-941],[-17162,-960]],[[-17333,-352],[-17374,-358],[-17368,-370],[-17369,-385],[-17362,-401]],[[-16951,-985],[-16913,-1010]],[[-17359,-814],[-17221,-791],[-17243,-736]],[[-17282,-869],[-17288,-879],[-17341,-888]],[[-17225,-859],[-17282,-869],[-17300,-838]],[[-16428,-1652],[-16506,-1676]],[[-18942,537],[-18929,523],[-18911,510]],[[-17492,-1394],[-17109,-1674]],[[-18296,462],[-18199,606],[-18176,635],[-18143,667]],[[-16797,-1427],[-16783,-1421],[-16763,-1400],[-16723,-1370],[-16607,-1314]],[[-18464,397],[-18296,462]],[[-19242,61],[-19224,141],[-19245,151],[-19222,268],[-19189,276],[-19056,271],[-19041,274],[-19036,280],[-19036,296],[-19049,306],[-19030,321],[-18992,342]],[[-17593,-1207],[-17599,-1195]],[[-17742,-879],[-17750,-861]],[[-17795,-763],[-17806,-738]],[[-17733,-900],[-17742,-879]],[[-17572,-1252],[-17593,-1207]],[[-17599,-1195],[-17627,-1132]],[[-17769,-820],[-17795,-763]],[[-17806,-738],[-17821,-705]],[[-17648,-1086],[-17663,-1055]],[[-17866,-604],[-17889,-554]],[[-17750,-861],[-17769,-820]],[[-17720,-929],[-17726,-915]],[[-17821,-705],[-17826,-694]],[[-17627,-1132],[-17632,-1121]],[[-17710,-949],[-17720,-929]],[[-17663,-1055],[-17710,-949]],[[-17632,-1121],[-17648,-1086]],[[-17826,-694],[-17866,-604]],[[-18537,236],[-18546,221]],[[-18630,233],[-18621,210],[-18564,204]],[[-18321,260],[-18237,275]],[[-17740,107],[-17740,107]],[[-18391,316],[-18334,304]],[[-18630,233],[-18713,242]],[[-17159,-6],[-17120,-84]],[[-18047,-536],[-17906,-517]],[[-17337,312],[-17318,365],[-17313,401],[-17343,430]],[[-18892,278],[-18877,334],[-18807,338],[-18790,319],[-18792,304]],[[-19326,404],[-19049,306]],[[-19310,-678],[-19700,-703],[-19838,-726]],[[-19713,-1895],[-19144,-1946]],[[-18807,-250],[-18780,-275],[-18711,-358],[-18701,-363],[-18556,-329]],[[-17547,-1447],[-17547,-1447]],[[-17889,-554],[-17894,-544]],[[-18587,436],[-18574,447],[-18445,632],[-18442,640],[-18447,650]],[[-19590,53],[-19580,45],[-19451,55],[-19314,103],[-19293,147]],[[-16842,361],[-16879,283]],[[-17241,297],[-17177,344],[-17179,353],[-17226,396],[-17225,402],[-17190,448],[-17147,446],[-17142,435]],[[-17850,-851],[-17760,-839]],[[-17430,-860],[-17130,-807]],[[-17845,-939],[-17726,-915]],[[-17726,-915],[-17430,-860]],[[-16894,-1335],[-16952,-1273]],[[-16728,-1273],[-16751,-1262],[-16760,-1246]],[[-18938,438],[-18927,458],[-18921,496],[-18818,654]],[[-16297,-2135],[-16397,-2114],[-16423,-2098],[-16452,-2066],[-16494,-2060],[-16587,-2065],[-16698,-2093],[-16706,-2111],[-16695,-2147],[-16653,-2353],[-16645,-2376],[-16630,-2404],[-16611,-2422],[-16459,-2611],[-16422,-2652],[-16397,-2673],[-16353,-2702],[-15768,-3007],[-15754,-3027],[-15778,-3103]],[[-18404,114],[-18386,150]],[[-18526,89],[-18528,136],[-18508,216],[-18449,290]],[[-18711,75],[-18532,74],[-18501,66],[-18421,64]],[[-18430,286],[-18321,260]],[[-18386,150],[-18334,240]],[[-19224,141],[-19198,145],[-19184,151],[-19177,159],[-19162,162],[-19030,158],[-18953,141],[-18943,152],[-18931,205],[-18920,226]],[[-17321,-1133],[-17287,-1168],[-17230,-1241]],[[-18323,156],[-18317,186]],[[-17730,-183],[-17424,-146]],[[-18992,342],[-18968,330],[-18892,278]],[[-17786,249],[-17680,407],[-17684,414],[-17662,451],[-17617,509],[-17584,577]],[[-17813,230],[-17797,236],[-17786,249]],[[-18494,386],[-18464,397]],[[-19628,-106],[-19627,-113]],[[-19773,-1954],[-19794,-1987],[-19864,-2037],[-19894,-2065],[-19943,-2206],[-19946,-2239],[-19950,-2249],[-19961,-2258],[-20082,-2310],[-20335,-2313]],[[-18881,916],[-18955,877],[-18981,837]],[[-17022,-1788],[-17061,-1809]],[[-16936,-1749],[-17022,-1788]],[[-17083,-1703],[-17033,-1780],[-17022,-1788]],[[-16505,-1538],[-16499,-1544]],[[-18118,223],[-18109,232],[-18089,241],[-18076,242]],[[-18306,273],[-18269,303]],[[-18248,335],[-18089,563],[-18075,572],[-18042,583],[-17855,638]],[[-16607,-1314],[-16728,-1273]],[[-17109,-1674],[-17083,-1703]],[[-16746,-1530],[-16558,-1455]],[[-17674,-1900],[-17109,-1674]],[[-18054,-752],[-17917,-734]],[[-18317,-1735],[-18339,-1718]],[[-19797,-1885],[-19777,-1888]],[[-19797,-1885],[-19792,-1899]],[[-17539,-1993],[-17445,-2038]],[[-17932,-462],[-18073,-480]],[[-17445,-2038],[-17333,-2092]],[[-18269,303],[-18261,316]],[[-19265,-99],[-19269,-50],[-19267,49],[-19242,61]],[[-17366,-1926],[-17491,-1975]],[[-17491,-1975],[-17595,-2014]],[[-17595,-2014],[-17801,-2095]],[[-17265,-1888],[-17366,-1926]],[[-16902,-1809],[-16800,-1766],[-16563,-1696]],[[-16554,255],[-16512,251],[-16438,234]],[[-17208,281],[-17265,198]],[[-19012,227],[-18998,209],[-18992,191]],[[-18992,191],[-19001,149]],[[-18953,141],[-18925,87],[-19082,92]],[[-16755,-74],[-16735,-168],[-16744,-180],[-16755,-185]],[[-16993,111],[-16903,93]],[[-18261,316],[-18248,335]],[[-17680,407],[-17669,407],[-17620,389],[-17531,346]],[[-18714,435],[-18718,429],[-18715,422],[-18683,409]],[[-19222,268],[-19239,261],[-19253,247],[-19290,173],[-19293,147],[-19245,151]],[[-18891,-151],[-18919,-85]],[[-18891,-151],[-18850,-197],[-18824,-237],[-18807,-250]],[[-19777,-1888],[-19713,-1895]],[[-17362,81],[-17419,-18]],[[-18216,-641],[-18174,-678]],[[-18308,-695],[-18295,-697],[-18229,-687]],[[-16717,-828],[-17129,-1107],[-17147,-1113]],[[-17166,-726],[-17375,-754]],[[-17540,-597],[-17240,-559]],[[-16497,-458],[-16573,-295]],[[-16462,-685],[-16459,-696]],[[-16462,-685],[-16509,-701]],[[-18532,836],[-18517,853]],[[-18846,420],[-18802,486]],[[-18515,377],[-18494,386]],[[-18426,335],[-18422,323],[-18391,316]],[[-18695,96],[-18711,75]],[[-18762,73],[-18711,75]],[[-18669,-75],[-18675,-51]],[[-18405,-385],[-18416,-356]],[[-18416,-356],[-18436,-358],[-18419,-391],[-18496,-403]],[[-18062,-310],[-17960,-297]],[[-17075,-185],[-16930,-166],[-16797,-190],[-16755,-185],[-16732,-226]],[[-17449,-322],[-17351,-312]],[[-17111,-108],[-17060,-215],[-17058,-236],[-17075,-262],[-17071,-291],[-17046,-317],[-17021,-330],[-17006,-353]],[[-17938,-1291],[-17935,-1280],[-17937,-1247]],[[-17147,-1113],[-17262,-1124],[-17309,-1117]],[[-17400,-1052],[-17379,-1071],[-17346,-1068]],[[-18109,-71],[-18117,-50]],[[-17557,-599],[-17540,-597]],[[-17006,-353],[-16573,-295]],[[-17314,-396],[-17351,-312]],[[-17424,-146],[-17479,-20]],[[-16665,-1116],[-16631,-1117],[-16609,-1112]],[[-17237,-1580],[-17077,-1522]],[[-16982,-1767],[-16927,-1815]],[[-17702,-619],[-17557,-599]],[[-16598,-472],[-16532,-463]],[[-16629,-476],[-16598,-472]],[[-16532,-463],[-16269,-427]],[[-17770,470],[-17662,451]],[[-16927,-1815],[-16902,-1809]],[[-18267,227],[-18334,240]],[[-18334,240],[-18321,260],[-18306,273]],[[-19050,372],[-19027,395]],[[-18854,266],[-18901,258]],[[-18891,271],[-18708,250]],[[-16775,-866],[-16780,-862],[-16806,-803]],[[-16824,-758],[-16828,-746]],[[-16806,-803],[-16824,-758]],[[-16717,-828],[-16700,-835]],[[-16741,-157],[-16741,-157]],[[-17913,-733],[-17814,-722]],[[-17917,-734],[-17913,-733]],[[-17194,280],[-17160,289]],[[-17359,-665],[-17410,-671]],[[-18271,-598],[-18216,-641]],[[-17375,-754],[-17471,-766]],[[-16895,257],[-16895,257]],[[-18818,654],[-18777,717],[-18768,727],[-18752,736]],[[-19050,372],[-18992,342]],[[-19235,452],[-19264,454],[-19292,436],[-19326,404]],[[-16448,24],[-16584,21]],[[-16477,180],[-16440,235]],[[-16500,-1588],[-16428,-1652]],[[-16597,-1166],[-16557,-1159]],[[-17561,-249],[-17551,-274]],[[-18306,273],[-18325,284],[-18334,304]],[[-18144,-673],[-18229,-687]],[[-18410,689],[-18436,713]],[[-17771,-94],[-18081,-135]]],"M":[[[-18117,-50],[-18055,73]],[[-17796,-36],[-17730,-183],[-17700,-264]],[[-16760,-1246],[-16673,-1241],[-16428,-1239],[-16363,-1234]],[[-17642,-1289],[-17603,-1296],[-17555,-1291]],[[-18763,-79],[-18117,-50]],[[-18560,-1846],[-18540,-1834]],[[-18540,-1834],[-18526,-1824]],[[-18985,448],[-19592,570],[-20420,715]],[[-18537,-1795],[-18525,-1813],[-18526,-1824]],[[-17540,-597],[-17687,-270],[-17700,-264]],[[-17471,-766],[-17430,-860]],[[-17700,-264],[-17705,-272],[-17518,-685],[-17481,-758],[-17471,-766]],[[-18763,-79],[-18768,38],[-18759,91]],[[-18245,-598],[-18256,-591]],[[-17845,-939],[-18196,-630]],[[-17642,-1289],[-17647,-1260]],[[-19050,-2148],[-18924,-2074],[-18735,-1952],[-18574,-1854]],[[-18574,-1854],[-18560,-1846]],[[-18055,73],[-18030,89],[-17796,204]],[[-18591,-1752],[-18603,-1740],[-18606,-1726],[-18601,-1715],[-18585,-1701],[-17936,-1356],[-17891,-1343],[-17661,-1307]],[[-18526,-1824],[-18489,-1800]],[[-17346,-1094],[-17358,-1101],[-17362,-1109],[-17357,-1118],[-17348,-1123]],[[-17347,-1260],[-17348,-1229]],[[-17796,-36],[-18117,-50]],[[-18764,403],[-18985,448]],[[-17430,-860],[-17357,-1027],[-17346,-1068]],[[-17245,93],[-17342,112]],[[-18537,-1795],[-18515,-1801],[-18489,-1800]],[[-18489,-1800],[-18449,-1776],[-18445,-1770]],[[-17661,-1307],[-17646,-1299],[-17642,-1289]],[[-17555,-1291],[-17347,-1260]],[[-18531,357],[-18606,363]],[[-17647,-1260],[-17717,-1063],[-17757,-1018],[-17845,-939]],[[-17348,-1229],[-17349,-1159]],[[-17492,-1394],[-17629,-1444],[-18339,-1718]],[[-17419,-18],[-17796,-36]],[[-17876,221],[-18531,357]],[[-16980,11],[-17011,0],[-17264,-11]],[[-18606,363],[-18617,375],[-18641,377]],[[-18764,403],[-18676,379],[-18662,365]],[[-16981,32],[-17027,47],[-17245,93]],[[-18641,377],[-18657,379],[-18700,393],[-18764,403]],[[-16383,-86],[-16661,-28]],[[-16661,-28],[-16872,17],[-16935,21]],[[-18256,-591],[-18417,-487]],[[-18417,-487],[-18437,-470],[-18496,-403],[-18649,-218]],[[-18339,-1718],[-18439,-1767]],[[-18439,-1767],[-18445,-1770]],[[-18649,-218],[-18763,-79]],[[-17310,-1327],[-16828,-1255]],[[-17796,204],[-17876,221]],[[-17342,112],[-17796,204]],[[-16980,11],[-16952,8],[-16941,12],[-16935,21]],[[-17492,-1394],[-17365,-1345],[-17310,-1327]],[[-16828,-1255],[-16760,-1246]],[[-17347,-1260],[-17292,-1251]],[[-18759,91],[-18746,160],[-18732,203],[-18713,242],[-18667,312]],[[-16981,32],[-16989,21],[-16980,11]],[[-16935,21],[-16937,27],[-16952,35],[-16981,32]],[[-17292,-1251],[-17230,-1241]],[[-18641,377],[-18655,373],[-18662,365]],[[-18644,348],[-18618,350],[-18606,363]],[[-18662,365],[-18660,357],[-18644,348]],[[-18667,312],[-18644,348]],[[-17471,-766],[-17468,-757],[-17540,-597]],[[-17333,-1124],[-17316,-1121],[-17306,-1112],[-17314,-1098],[-17332,-1093]],[[-17348,-1123],[-17333,-1124]],[[-17332,-1093],[-17346,-1094]],[[-17348,-1123],[-17348,-1147]],[[-17345,-1073],[-17348,-1077],[-17346,-1094]],[[-17332,-1093],[-17338,-1077],[-17345,-1073]],[[-17348,-1147],[-17333,-1124]],[[-18537,-1795],[-18559,-1778]],[[-18559,-1778],[-18591,-1752]],[[-17349,-1159],[-17348,-1147]],[[-17346,-1068],[-17345,-1073]],[[-17374,-16],[-17419,-18]],[[-17374,-16],[-17264,-11]],[[-18196,-630],[-18245,-598]]],"G":[[[-20670,1338],[-20670,1338]],[[-18466,-456],[-18466,-456]],[[-18089,-88],[-18089,-88]],[[-17459,-27],[-17459,-27]],[[-17227,-100],[-17227,-100]],[[-17437,-145],[-17437,-145]],[[-17703,-1156],[-17703,-1156]],[[-18370,-452],[-18370,-452]],[[-16980,208],[-16980,208]]],"W":[[[-16143,-4995],[-16310,-4467],[-16530,-4233],[-17000,-4050],[-17603,-3885],[-18013,-3726],[-18214,-3532],[-18240,-3368],[-18225,-3222],[-17807,-3003],[-17625,-2816],[-17460,-2491],[-17202,-2205],[-16846,-1959],[-16615,-1819],[-16358,-1753],[-16070,-1757],[-15074,-1918],[-14849,-2026],[-14728,-2151],[-14634,-2344],[-14566,-2591],[-14364,-2765],[-14124,-2841],[-13290,-2910],[-12593,-2905],[-12161,-2865],[-11414,-2847],[-10575,-2787],[-10180,-2671],[-9642,-2365],[-9443,-1987],[-9264,-1899],[-8962,-1858],[-8630,-1856],[-7479,-1974],[-6683,-1991],[-5855,-1945],[-5393,-1862],[-4893,-1706],[-4586,-1492],[-4423,-1327],[-4221,-1243],[-3986,-1204],[-2105,-1182],[-1277,-1107],[-734,-888],[-508,-665],[-436,-507],[-459,-350],[-552,-215],[-736,-53],[-1193,164],[-1392,322],[-1468,534],[-1466,542],[-1398,708],[-1302,810],[-1233,870],[-1129,940],[-984,982],[-828,1019],[-642,1045],[-413,1067],[-208,1077],[29,1076],[425,1046],[639,1017],[1053,914],[1219,863],[1418,791],[1576,723],[1714,638],[1828,479],[1911,349],[1927,276],[1921,208],[1835,-5],[1812,-105],[1816,-198],[1856,-284],[1923,-358],[2037,-415],[2166,-455],[2323,-470],[2519,-466],[2805,-408],[3125,-310],[3925,-29],[5439,458],[6095,692],[6720,945],[7122,1136],[7477,1351],[7760,1499],[8533,1861],[9297,2111],[9746,2198],[10359,2226],[10694,2210],[10923,2183],[11208,2083],[11542,2011],[11822,1979],[12147,1966],[12543,1988],[12903,2038],[13278,2103],[13533,2162],[13900,2274],[14199,2406],[14402,2606],[14589,2901],[14607,3078],[14604,3229],[14447,3576],[14328,3981],[14550,4532],[14597,4792],[14388,4935]],[[-16846,-1959],[-16121,-1973],[-15919,-1940],[-15529,-1845]],[[-21288,-966],[-21261,-968],[-21217,-995],[-21189,-1005],[-21170,-1000],[-21141,-973],[-21123,-963],[-21074,-953],[-20962,-952],[-20861,-971],[-20825,-969],[-20801,-950],[-20786,-925],[-20781,-908],[-20760,-880],[-20735,-863],[-20647,-842],[-20488,-791],[-20416,-775],[-20403,-755],[-20397,-716],[-20392,-705],[-20377,-692],[-20356,-687],[-20314,-690],[-20269,-702],[-20246,-713],[-20164,-770],[-20135,-784],[-20048,-806],[-20020,-840],[-20000,-857],[-19874,-886],[-19847,-887],[-19837,-881],[-19831,-869],[-19829,-847],[-19819,-834],[-19820,-826],[-19847,-801],[-19842,-785],[-19810,-770],[-19784,-767],[-19759,-772],[-19731,-787],[-19664,-788],[-19644,-792],[-19638,-797],[-19637,-810],[-19643,-831],[-19639,-849],[-19628,-865],[-19608,-876],[-19585,-879],[-19538,-879],[-19405,-853],[-19377,-855],[-19367,-866],[-19364,-883],[-19335,-916],[-19334,-923],[-19340,-933],[-19321,-942],[-19302,-940],[-19270,-910],[-19242,-896],[-19210,-892],[-19189,-895],[-19178,-903],[-19180,-914],[-19221,-939],[-19246,-983],[-19255,-1009],[-19249,-1028],[-19223,-1044],[-19199,-1072],[-19198,-1092],[-19191,-1117],[-19198,-1121],[-19233,-1123],[-19243,-1135],[-19242,-1145],[-19236,-1152],[-19208,-1160],[-19167,-1150],[-19155,-1152],[-19137,-1180],[-19154,-1196],[-19154,-1203],[-19144,-1216],[-19127,-1230],[-19120,-1243],[-19136,-1255],[-19150,-1259],[-19195,-1255],[-19219,-1263],[-19229,-1280],[-19252,-1291],[-19258,-1301],[-19251,-1308],[-19216,-1319],[-19170,-1351],[-19175,-1387],[-19171,-1417],[-19164,-1430],[-19149,-1437],[-19098,-1443],[-19042,-1472],[-19043,-1482],[-19056,-1494],[-19131,-1515],[-19135,-1523],[-19131,-1535],[-19081,-1562],[-19065,-1592],[-19021,-1615],[-18951,-1626],[-18917,-1616],[-18886,-1599],[-18875,-1599],[-18860,-1606],[-18857,-1613],[-18847,-1620],[-18773,-1628],[-18723,-1641],[-18687,-1655],[-18675,-1663],[-18649,-1692],[-18648,-1729],[-18626,-1787],[-18530,-1853],[-18516,-1876],[-18491,-1903],[-18485,-1918],[-18421,-1956],[-18383,-1991],[-18374,-2012],[-18328,-2033],[-18305,-2055],[-18297,-2089],[-18281,-2110],[-18276,-2140],[-18279,-2165],[-18301,-2185],[-18319,-2216],[-18349,-2239],[-18372,-2265],[-18355,-2288],[-18337,-2301],[-18318,-2341],[-18264,-2401],[-18240,-2410],[-18178,-2412],[-18132,-2428],[-18085,-2435],[-18018,-2425],[-17987,-2411],[-17937,-2405],[-17826,-2401],[-17775,-2407],[-17738,-2384],[-17722,-2362],[-17710,-2359],[-17666,-2358],[-17594,-2365],[-17474,-2360],[-17373,-2345],[-17309,-2324]]],"C":[[[-15195,342],[-15846,409],[-16286,444],[-16828,504],[-17122,543],[-17343,582],[-17584,629],[-17929,745],[-18331,889],[-18495,979],[-18900,1127],[-19373,1257],[-19491,1281],[-20274,1373],[-20694,1386]]],"R":[[[-17417,-1299],[-17607,-1321],[-17737,-1351],[-17882,-1402],[-18049,-1481]],[[-17408,-1293],[-17535,-1311]],[[-17580,-1343],[-17465,-1320]],[[-17449,-1323],[-17339,-1312],[-17033,-1265],[-16712,-1230],[-16606,-1224],[-16531,-1224],[-16387,-1232],[-16298,-1244],[-15850,-1337],[-15756,-1360]],[[-17327,-1295],[-16429,-1159]],[[-17465,-1320],[-16373,-1154]],[[-17449,-1323],[-16485,-1176]],[[-17463,-1325],[-17652,-1356],[-17743,-1380],[-17840,-1414],[-17945,-1461],[-18118,-1555],[-18281,-1636]],[[-18613,-1786],[-18628,-1794]],[[-18628,-1794],[-20420,-2687],[-20540,-2744],[-20658,-2794],[-20817,-2853],[-20974,-2903],[-21234,-2971],[-21384,-3003],[-21543,-3030],[-21690,-3051],[-21858,-3069],[-22140,-3087],[-23894,-3151],[-24208,-3149],[-24522,-3132],[-24792,-3104],[-25072,-3063],[-27615,-2607]],[[-17869,-1417],[-18613,-1786]],[[-17417,-1299],[-17609,-1335]],[[-16556,-1174],[-17329,-1291]],[[-16423,-1154],[-16567,-1171],[-17186,-1262]],[[-16485,-1176],[-16338,-1154]],[[-17186,-1262],[-17417,-1299]],[[-16352,-1143],[-16423,-1154]],[[-16429,-1159],[-16556,-1174]],[[-16556,-1174],[-16423,-1154]],[[-16291,-1138],[-16429,-1159]],[[-17609,-1335],[-17745,-1370]],[[-17674,-1352],[-17558,-1330],[-17327,-1295]],[[-17329,-1291],[-17609,-1335]],[[-17745,-1370],[-17869,-1417]],[[-17674,-1352],[-17465,-1320]],[[-17582,-1338],[-17449,-1323]],[[-17745,-1370],[-17674,-1352]],[[-16485,-1176],[-16373,-1154]],[[-16338,-1154],[-16412,-1170],[-16565,-1215],[-16661,-1226]]],"L":[["RAIŅA IELA",1004,2672,53],["TALLINAS IELA",855,1583,76],["SKOLAS IELA",298,401,-69],["TALSU ŠOSEJA",-620,284,18]]};
+const AREAS={
+ majori:{name:'Majori · Dzintari',sub:'9 vietas · 4,4 km kājām',KEY:'gaismas-v2',pre:'',prize:'Bitīte',
+  P:([x,y])=>[Math.round((2230-y)*1.113),Math.round((3300-x)*.607)],VB:[180,40,1240,1630],
+  away:'Ho-ho-ho! Es jūs vēl neredzu manā kartē. Brauciet uz Majoriem, un zilais punkts parādīsies!',
+  labels:{0:[0,112,'middle'],1:[-76,14,'end'],2:[-76,14,'end'],5:[0,112,'middle']},
+  stops:[
+ {n:'Majoru stacija',p:[820,1147],t:'Majoru stacijā kursē vilcieni. Nofotografējiet vilcienu vai stacijas pulksteni!'},
+ {n:'Lielā egle',p:[812,1248],t:'Jomas ielā stāv pati lielākā egle pilsētā – 18 metrus augsta! Nofotografējieties pie tās. Kādā krāsā mirdz tās gaismas?'},
+ {n:'Kultūras centrs',p:[938,1335],t:'Uz Jūrmalas Kultūras centra sienas dzīvo burvju gaismas stāsts! Noskatieties un nofotografējiet savu mīļāko brīdi.'},
+ {n:'Jūrmala SPA',p:[1344,1431],t:'Uz augstās viesnīcas Jūrmala SPA sienas atdzīvojas Ziemassvētku brīnums! Ko jūs tur redzat? Nofotografējiet!'},
+ {n:'Koncertzāle',p:[2186,1775],t:'Uz Dzintaru koncertzāles sienas ir gaismas stāsts. Ar QR kodu jūs paši varat izvēlēties, kuru stāstu rādīt! Nofotografējiet to.'},
+ {n:'Jūra',p:[2208,1951],t:'Pie jūras gaismas pamostas, kad jūs kustaties! Palēkājiet, pamājiet un nofotografējiet, kas notiek!'},
+ {n:'Skatu tornis',p:[3100,1652],t:'Dzintaru mežaparkā stāv augsts skatu tornis, un tur spēlējas lāzeru gaismas! Saskaitiet krāsas un nofotografējiet!'},
+ {n:'Vecīša namiņš',p:[2909,1577],t:'Mežaparkā dzīvo Ziemassvētku vecītis! Atrodiet viņa namiņu, pasveiciniet rūķus un nofotografējiet namiņu!'},
+ {n:'Bitīte',p:[1844,1443],t:'Jūs savācāt visas zvaigznes! Jomas ielā ir kafejnīca ar mazas bites vārdu. Tur jūs gaida dārgums – karsts kakao! Nofotografējiet kafejnīcu!'}
+],
+  intro:'Ho-ho-ho! Sveiki, Gaismas detektīvi! Mani elfi paslēpa burvju gaismas pa visu Jūrmalu. Izvēlieties jebkuru vietu kartē, ejiet uz turieni un nofotografējiet to. Par katru bildi – zvaigzne! Kad savāksiet {n} zvaigznes, atvērsies kafejnīca Bitīte ar dārgumu.',
+  final:'Ho-ho-ho! Gaismas detektīvi, jūs atradāt visas gaismas! Dārgums ir jūsu – kakao laiks! Priecīgus Ziemassvētkus!',
+  info:'Visas vietas ir atvērtas uzreiz; Bitīte atveras, kad 8 pārējās ir gatavas.'},
+ kauguri:{name:'Kauguri · Sloka · Ķemeri',sub:'7 vietas · kājām + ar mašīnu',KEY:'gaismas-kauguri-v1',pre:'k-',prize:'Raušu fabrika',
+  P:([x,y])=>[Math.round((x+19000)*.607),Math.round((900-y)*1.113)],VB:[-420,60,1880,3020],
+  away:'Ho-ho-ho! Es jūs vēl neredzu manā kartē. Brauciet uz Kauguriem vai Sloku, un zilais punkts parādīsies!',
+  labels:{0:[72,14,'start'],1:[-72,14,'end'],2:[-72,14,'end'],3:[-72,14,'end'],5:[0,-80,'middle'],6:[0,112,'middle']},
+  /* Ķemeri is ~7 km away: drawn in a box, not to scale */
+  inset:{k:4,x:-300,y:2330,w:440,h:440},ms:1.6,
+  stops:[
+   {n:'Kauguru Kultūras nams',l:'Kultūras nams',p:ll(56.9599643,23.6100497),t:'Uz Kauguru Kultūras nama sienas vakaros rāda gaismas zīmējumus! Noskatieties un nofotografējiet savu mīļāko brīdi.'},
+   {n:'Kauguru pludmale',l:'Pludmale',p:ll(56.965556,23.615528),t:'Aizejiet līdz jūrai pie glābšanas stacijas. Paklausieties, kā šalc viļņi, un nofotografējiet jūru tumsā!'},
+   {n:'Jūrmalas Valsts ģimnāzija',l:'Ģimnāzija',p:ll(56.953194,23.611139),t:'Raiņa ielā atrodiet Jūrmalas Valsts ģimnāziju. Varbūt kādreiz jūs šeit mācīsieties! Nofotografējieties pie skolas.'},
+   {n:'Slokas baznīca',p:ll(56.9432030,23.6195114),t:'Slokas baznīca ir vecākā baznīca Jūrmalā. Vakaros tajā mirdz gaismas un skan mūzika – "Zvaigznes ceļš"! Nofotografējiet baznīcu.'},
+   {n:'Ķemeru ūdenstornis',l:'Ūdenstornis',p:ll(56.9471675,23.5004206),car:true,t:'Uz Ķemeriem jābrauc ar mašīnu. Uz augstā ūdenstorņa vakaros mirdz gaismas zīmējumi! Nofotografējiet torni.'},
+   {n:'Kauguru bibliotēka',l:'Bibliotēka',p:ll(56.960444,23.598278),t:'Atrodiet Kauguru bibliotēku – māju, kurā dzīvo grāmatas! Nofotografējiet tās ieeju. Kura ir jūsu mīļākā grāmata?'},
+   {n:'Raušu fabrika',p:ll(56.959694,23.606667),t:'Jūs savācāt visas zvaigznes! Nometņu ielā 6, pretī mazajai Maximai, ir Raušu fabrika. Tur jūs gaida dārgums – kaut kas silts un gards! Nofotografējiet kafejnīcu.'}
+  ],
+  /* Raiņa iela, schematic: Sloka church – gymnasium – Raiņa 82 – Kauguri culture house */
+  road:[ll(56.9432030,23.6195114),ll(56.953194,23.611139),ll(56.9546050,23.6115478),ll(56.9599643,23.6100497)],
+  intro:'Ho-ho-ho! Sveiki, Gaismas detektīvi! Mani elfi paslēpa gaismas Kauguros, Slokā un Ķemeros. Izvēlieties jebkuru vietu kartē, ejiet uz turieni un nofotografējiet to. Uz Ķemeriem jābrauc ar mašīnu. Kad savāksiet {n} zvaigznes, atvērsies Raušu fabrika ar dārgumu.',
+  final:'Ho-ho-ho! Gaismas detektīvi, jūs atradāt visas gaismas Kauguros, Slokā un Ķemeros! Dārgums ir jūsu! Priecīgus Ziemassvētkus!',
+  info:'Gaismas: Kauguru Kultūras nams un Ķemeru ūdenstornis – projekcijas 17:00–23:00 līdz 10. janvārim (Kauguros ne 30. un 31. decembrī). Slokas baznīca – šovs "Zvaigznes ceļš" ap 16:00–20:00, laiki mainās, skat. gaismasfestivals.lv. Kartē ir shēma, nevis ielu karte; attālumi un zilais punkts ir pēc īstām koordinātām.'}
+};
+/* voice clips packed into the game (files next to index.html), filled in when recordings are sent */
+const VOICES={majori:{0:'balss/majori-1.m4a',1:'balss/majori-2.m4a',2:'balss/majori-3.m4a',3:'balss/majori-4.m4a',4:'balss/majori-5.m4a',5:'balss/majori-6.m4a',6:'balss/majori-7.m4a',7:'balss/majori-8.m4a',8:'balss/majori-9.m4a',i:'balss/majori-ievads.m4a'},kauguri:{}};
+let AREA=null;try{AREA=localStorage.getItem('gaismas-area');if(!AREA&&(localStorage.getItem('gaismas-v2')||localStorage.getItem('gaismas-v1'))){AREA='majori';localStorage.setItem('gaismas-area',AREA)}}catch(e){}
+if(!AREAS[AREA])AREA=null;
+const A=AREAS[AREA||'majori'];
+const STOPS=A.stops;
+const N=STOPS.length,LAST=N-1;
+const INTRO=A.intro.replace('{n}',N-1),FINAL=A.final;
+
+/* state */
+const KEY=A.KEY;
+const fresh=()=>({done:Array(N).fill(false),texts:STOPS.map(s=>s.t),intro:'',trail:[],walked:0,sel:null,gps:false,seen:false});
+let st=fresh();
+const fixTexts=a=>a.map((t,i)=>(typeof t!=='string'||(AREA==='majori'||!AREA)&&(t===OLD[i]||t===OLD[i].replace('Gaismas detektīvi!','Gaismas detektīvi Enzo un Niko!')))?STOPS[i].t:t);
+try{
+  const s=JSON.parse(localStorage.getItem(KEY));
+  if(s&&Array.isArray(s.done)&&s.done.length===N){st=Object.assign(fresh(),s);st.texts=fixTexts(Array.isArray(s.texts)&&s.texts.length===N?s.texts:STOPS.map(x=>x.t));if(!Array.isArray(st.trail))st.trail=[];if(!(st.walked>=0))st.walked=0}
+  else if(A.KEY==='gaismas-v2'){const o=JSON.parse(localStorage.getItem('gaismas-v1'));
+    if(o&&o.step>0){st.done=STOPS.map((_,i)=>i<o.step);st.seen=true;if(Array.isArray(o.texts)&&o.texts.length===N)st.texts=fixTexts(o.texts)}}
+}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const stars=()=>st.done.filter(Boolean).length;
+const left=()=>st.done.slice(0,LAST).filter(d=>!d).length;
+const open=()=>left()===0;
+
+/* photos and voice clips in IndexedDB */
+const pics={},auds={},thumbs={};let db=null;
+const dbReady=new Promise(res=>{try{const r=indexedDB.open('gaismas',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('p'))d.createObjectStore('p');if(!d.objectStoreNames.contains('a'))d.createObjectStore('a')};r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res();r.onblocked=()=>res()}catch(e){res()}});
+const idb=async(store,mode,fn)=>{await dbReady;if(!db)return;try{fn(db.transaction(store,mode).objectStore(store))}catch(e){}};
+const putPic=async(i,b)=>{pics[i]=b;if(thumbs[i])URL.revokeObjectURL(thumbs[i]);thumbs[i]=URL.createObjectURL(b);await idb('p','readwrite',s=>s.put(b,A.pre+'p'+i))};
+const clearPics=async()=>{for(const k in pics){delete pics[k];URL.revokeObjectURL(thumbs[k]);delete thumbs[k]}await idb('p','readwrite',s=>{for(let i=0;i<N;i++)s.delete(A.pre+'p'+i)})};
+const putAud=async(k,b)=>{if(b)auds[k]=b;else delete auds[k];await idb('a','readwrite',s=>b?s.put(b,A.pre+'a'+k):s.delete(A.pre+'a'+k))};
+const loadAll=async()=>{await dbReady;if(!db)return;const get=(store,key)=>new Promise(res=>{try{const q=db.transaction(store).objectStore(store).get(key);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}});
+  for(let i=0;i<N;i++){const b=await get('p',A.pre+'p'+i);if(b){pics[i]=b;thumbs[i]=URL.createObjectURL(b)}const a=await get('a',A.pre+'a'+i);if(a)auds[i]=a}
+  const ai=await get('a',A.pre+'ai');if(ai)auds.i=ai};
+const shrink=f=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{try{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b),'image/jpeg',.85)}catch(e){res(null)}URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u});
+
+/* sounds (Web Audio, no files) */
+let AC=null;
+const ac=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
+function tone(f,t0,d,v,type){const a=ac();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const sfx={
+  tap:()=>tone(880,0,.09,.06,'sine'),
+  soft:()=>{tone(523,0,.35,.1,'sine');tone(659,.14,.4,.09,'sine')},
+  star:n=>{const bright=n>=N-2;
+    (bright?[659,784,988,1319,1568]:[523,659,784]).forEach((f,i)=>{tone(f,i*.1,.55,bright?.17:.14,'triangle');if(bright)tone(f*2,i*.1,.3,.04,'sine')});
+    if(bright)[2093,2637].forEach((f,i)=>tone(f,.55+i*.08,.5,.06,'sine'))},
+  unlock:()=>{[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.08,.7,.15,'triangle'));tone(1568,.55,1,.08,'sine')},
+  party:()=>{const m=[[523,0],[659,.15],[784,.3],[1047,.45],[784,.65],[1047,.8],[1319,1]];m.forEach(([f,t])=>{tone(f,t,.6,.16,'triangle');tone(f/2,t,.5,.08,'sine')});[0,.3,.6,.9,1.2].forEach(t=>tone(2000+Math.random()*1500,1.3+t,.25,.05,'sine'))}
+};
+let player=null;
+const packed=k=>(VOICES[AREA]||{})[k];
+const hasClip=k=>!!(auds[k]||packed(k));
+/* the speaker buttons show whether a clip is playing: pink, pulsing rings, stop icon */
+let playingK=null;
+const sayBtns=()=>[[$('shSay'),cur],[$('introSay'),'i']];
+function sayUI(){for(const[b,k]of sayBtns()){if(!b)continue;const on=playingK!==null&&playingK===k;b.classList.toggle('playing',on);
+  b.innerHTML=`<svg class="ic" aria-hidden="true"><use href="#i-${on?'stop':'spk'}"/></svg>`;b.setAttribute('aria-label',on?'Apturēt':'Klausīties');b.setAttribute('aria-pressed',on?'true':'false')}}
+const playClip=k=>{try{if(player){player.pause();if(player.src.startsWith('blob:'))URL.revokeObjectURL(player.src)}const src=auds[k]?URL.createObjectURL(auds[k]):packed(k);if(!src)return;
+  const p=new Audio(src);player=p;playingK=k;sayUI();
+  const off=()=>{if(player===p){playingK=null;sayUI()}};p.addEventListener('ended',off);p.addEventListener('pause',off);p.addEventListener('error',off);
+  p.play().catch(off)}catch(e){playingK=null;sayUI()}};
+const toggleClip=k=>{if(playingK===k)stopClip();else playClip(k)};
+const stopClip=()=>{try{if(player)player.pause()}catch(e){}};
+
+/* map projection: east goes up, sea (north) on the left */
+const KX=.607,KY=1.113,E0=3300,N0=2230;
+const P=A.P;
+const W=Math.round((N0-880)*KY),H=Math.round((E0-420)*KX);
+const pth=a=>a.map((p,i)=>(i?'L':'M')+P(p).join(' ')).join('');
+const coast=x=>1965+.126*(x-2208)+60;
+const dist=(a,b)=>Math.hypot((a[0]-b[0])*KX,(a[1]-b[1])*KY);
+const fmt=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+const mins=m=>Math.max(1,Math.round(m/50));
+let me=null,meAcc=0,lastFix=null;
+/* the visible map: Majori to Dzintari, fixed; it never moves to follow the child */
+const VB=A.VB;
+const IN=A.inset;
+const nearInset=()=>IN&&me&&dist(me,STOPS[IN.k].p)<1500;
+/* where a stop is drawn: its real place, or the centre of the Ķemeri box */
+const SP=k=>IN&&k===IN.k?[IN.x+IN.w/2,IN.y+IN.h/2+50]:P(STOPS[k].p);
+const MS=A.ms||1;
+/* where the blue dot is drawn */
+const MEP=()=>{if(nearInset()){const c=SP(IN.k),s=IN.w/2/1500;return[c[0]+(me[0]-STOPS[IN.k].p[0])*KX*s,c[1]-(me[1]-STOPS[IN.k].p[1])*KY*s]}return P(me)};
+const inMap=()=>{if(!me)return false;if(nearInset())return true;const[x,y]=P(me);return x>=VB[0]&&x<=VB[0]+VB[2]&&y>=VB[1]&&y<=VB[1]+VB[3]};
+const starPts=(x,y,r)=>Array.from({length:10},(_,k)=>{const a=Math.PI/5*k-Math.PI/2,d=k%2?r*.45:r;return (x+d*Math.cos(a)).toFixed(1)+','+(y+d*Math.sin(a)).toFixed(1)}).join(' ');
+let popK=null,burst=false;
+
+const U=(n,x,y,s,col,extra)=>`<use href="#i-${n}" x="${(x-s/2).toFixed(0)}" y="${(y-s/2).toFixed(0)}" width="${s}" height="${s}" style="color:${col}"${extra||''}/>`;
+function drawBase(){
+  let h='';
+  if(AREA!=='kauguri'){
+    const sea=[[400,coast(400)],[3400,coast(3400)],[3400,2400],[400,2400]];
+    h+=`<rect x="-400" y="-400" width="${W+800}" height="${H+800}" fill="#0b0e3c"/>
+    <path d="${pth(sea)}Z" fill="#05062a"/><path d="${pth([[400,coast(400)],[3400,coast(3400)]])}" stroke="#2b2f8a" stroke-width="18" fill="none"/>`;
+    for(const[,a]of ST)h+=`<path d="${pth(a)}" stroke="#2d3290" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+    h+=`<path d="${pth(R)}" stroke="#4a3fd0" stroke-width="10" fill="none" stroke-linejoin="round" stroke-dasharray="20 22" opacity=".55"/>`;
+    const [jx,jy]=P([1500,1330]);h+=`<text x="${jx}" y="${jy}" fill="#6d71d6" style="font-size:34px" transform="rotate(-71 ${jx} ${jy})">JOMAS IELA</text>`;
+  }else{
+    /* real streets from OpenStreetMap; Ķemeri in a box */
+    const M=KMAP,pl=a=>pth(a);
+    h+=`<rect x="-1000" y="-1000" width="4000" height="6000" fill="#0b0e3c"/>`;
+    for(const g of M.G)h+=`<path d="${pl(g)}Z" fill="#10284a" opacity=".8"/>`;
+    for(const c of M.C){const f=c[0],l=c[c.length-1];h+=`<path d="${pl(c)}L${P([l[0],l[1]+4000]).join(' ')}L${P([f[0],f[1]+4000]).join(' ')}Z" fill="#05062a"/><path d="${pl(c)}" stroke="#2b2f8a" stroke-width="18" fill="none"/>`}
+    for(const w of M.W)h+=`<path d="${pl(w)}" stroke="#1b2470" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    for(const r of M.R)h+=`<path d="${pl(r)}" stroke="#3a3f9a" stroke-width="7" fill="none" stroke-dasharray="14 10"/>`;
+    for(const a of M.S)h+=`<path d="${pl(a)}" stroke="#232878" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    for(const a of M.M)h+=`<path d="${pl(a)}" stroke="#2d3290" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    for(const[n,x,y,ang]of M.L)h+=`<text x="${x}" y="${y-12}" text-anchor="middle" fill="#6d71d6" style="font-size:30px" transform="rotate(${ang} ${x} ${y})">${n}</text>`;
+    h+=`<text x="300" y="${P([-18800,560]).join(' ').split(' ')[1]-150}" fill="#4b4fc0" style="font-size:52px;stroke-width:0">JŪRA</text>`;
+    /* Ķemeri box + drive arrow from Sloka */
+    const c=P(STOPS[3].p);
+    h+=`<path d="M${c[0]-60} ${c[1]-20}C${c[0]-300} ${c[1]-160} ${IN.x+IN.w+180} ${IN.y-60} ${IN.x+IN.w+14} ${IN.y+60}" stroke="#ffc83d" stroke-width="9" stroke-dasharray="4 22" stroke-linecap="round" fill="none" opacity=".8"/>`;
+    h+=`<rect x="${IN.x}" y="${IN.y}" width="${IN.w}" height="${IN.h}" rx="34" fill="#12164a" stroke="#6a5cff" stroke-width="6" stroke-dasharray="18 14"/>`;
+    h+=U('car',IN.x+70,IN.y+62,74,'#ffc83d')+`<text x="${IN.x+118}" y="${IN.y+78}" fill="#ffc83d" style="font-size:42px">~7 KM</text>`;
+    h+=`<text x="${IN.x+IN.w/2}" y="${IN.y+IN.h+60}" text-anchor="middle" fill="#c9c8ff" style="font-size:40px">ĶEMERI</text>`;
+  }
+  return h;
+}
+function drawMap(){
+  let h=`<defs>${STOPS.map((s,k)=>{const[x,y]=SP(k);return `<clipPath id="cp${k}"><circle cx="${x}" cy="${y}" r="${k===LAST?58:48}"/></clipPath>`}).join('')}</defs>`+drawBase();
+  /* footprint trail (not drawn in the Ķemeri box) */
+  let seg=[],segs=[];for(const p of st.trail){if(!p){if(seg.length)segs.push(seg);seg=[];continue}seg.push(p)}if(seg.length)segs.push(seg);
+  for(const s of segs){if(IN&&dist(s[0],STOPS[IN.k].p)<1500)continue;
+    if(s.length>1)h+=`<path d="${pth(s)}" stroke="#ff5fc8" stroke-width="22" fill="none" opacity=".18" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s.forEach((p,i)=>{const q=s[Math.min(i+1,s.length-1)],o=s[Math.max(i-1,0)];const[a,b]=P(o),[c,d]=P(q),[x,y]=P(p);const ang=(Math.atan2(d-b,c-a)*180/Math.PI)+90;const side=i%2?12:-12;
+      h+=`<g transform="translate(${x} ${y}) rotate(${ang.toFixed(0)}) translate(${side} 0)"><ellipse cx="0" cy="4" rx="8" ry="12" fill="#ff9be0" opacity=".85"/><circle cx="0" cy="-13" r="5" fill="#ff9be0" opacity=".85"/></g>`})}
+  /* line from me to chosen stop */
+  if(inMap()&&st.sel!==null){const[a,b]=MEP(),[c,d]=SP(st.sel);const mx=(a+c)/2,my=(b+d)/2;
+    h+=`<path d="M${a} ${b}L${c} ${d}" stroke="#ffc83d" stroke-width="9" stroke-dasharray="6 20" stroke-linecap="round" fill="none"/><text x="${mx}" y="${my}" text-anchor="middle" fill="#ffc83d" style="font-size:44px">${fmt(dist(me,STOPS[st.sel].p))}</text>`}
+  const isOpen=open();
+  STOPS.forEach((s,k)=>{const[x,y]=SP(k);const done=st.done[k],sel=st.sel===k,ins=IN&&k===IN.k;
+    const L=ins?[0,-78,'middle']:(A.labels[k]||[76,14,'start']);const lx=x+L[0],ly=y+L[1],anc=L[2];
+    h+=`<g class="stop" data-k="${k}"${MS!==1?` transform="translate(${x} ${y}) scale(${MS}) translate(${-x} ${-y})"`:''}><circle cx="${x}" cy="${y}" r="55" fill="transparent"/>`;
+    if(sel)h+=`<circle class="pulse" cx="${x}" cy="${y}" r="46" fill="none" stroke="#ffc83d" stroke-width="9"/>`;
+    const pop=popK===k?' class="popin"':'';
+    if(k===LAST){
+      if(done){h+=`<g${pop}><circle cx="${x}" cy="${y}" r="64" fill="#ffc83d" stroke="#fff" stroke-width="7"/>${thumbs[k]?`<image href="${thumbs[k]}" x="${x-58}" y="${y-58}" width="116" height="116" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp${k})"/>`:U('gift',x,y,80,'#1b1f6a')}</g>`}
+      else if(isOpen){h+=`<g${burst?' class="popin"':''}><circle class="pulse" cx="${x}" cy="${y}" r="58" fill="none" stroke="#ff5fc8" stroke-width="10"/><circle cx="${x}" cy="${y}" r="60" fill="#ffc83d" stroke="#fff" stroke-width="7"/>${U('cup',x,y+4,78,'#5a2e18')}</g>`}
+      else{h+=`<g${left()===1?' class="blink"':''}><circle cx="${x}" cy="${y}" r="58" fill="#1b1f6a" stroke="${left()===1?'#ffc83d':'#6a5cff'}" stroke-width="8"/>${U('cup',x,y+4,70,'#c9c8ff')}<circle cx="${x+44}" cy="${y-40}" r="26" fill="#0b0e3c"/>${U('lock',x+44,y-42,40,'#ffc83d')}</g>`}
+    }else if(done){
+      h+=`<g${pop}><circle cx="${x}" cy="${y}" r="55" fill="#ffc83d"/>${thumbs[k]?`<image href="${thumbs[k]}" x="${x-48}" y="${y-48}" width="96" height="96" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp${k})"/>`:''}<circle cx="${x}" cy="${y}" r="51" fill="none" stroke="#ffc83d" stroke-width="8"/>${U('star',x+42,y-42,52,'#ffc83d',' stroke="#a87700"')}</g>`;
+    }else{
+      h+=`<circle cx="${x}" cy="${y}" r="48" fill="${sel?'#ffc83d':'#1b1f6a'}" stroke="${sel?'#fff':'#6a5cff'}" stroke-width="8"/>`+(ins?U('tower',x,y,62,sel?'#1b1f6a':'#fff'):`<text x="${x}" y="${y+19}" text-anchor="middle" fill="${sel?'#1b1f6a':'#fff'}" style="font-size:54px;stroke-width:0">${k+1}</text>`);
+    }
+    h+=`<text x="${lx}" y="${ly}" text-anchor="${anc}" fill="${sel?'#ffc83d':done?'#ffe39a':'#c9c8ff'}" style="font-size:${ins?38:44}px">${esc((s.l||s.n).toUpperCase())}</text></g>`});
+  $('away').hidden=!(me&&!inMap());
+  if(inMap()){const[x,y]=MEP();const ar=Math.min(140,Math.max(30,meAcc*1.1*(nearInset()?IN.w/2/1500:1)));h+=`<circle cx="${x}" cy="${y}" r="${ar.toFixed(0)}" fill="#4dc3ff" opacity=".18"/><circle cx="${x}" cy="${y}" r="22" fill="#4dc3ff" stroke="#fff" stroke-width="7"/>`}
+  const m=$('map');m.setAttribute('viewBox',VB.join(' '));m.innerHTML=h;
+  popK=null;burst=false;
+}
+$('map').addEventListener('click',e=>{const g=e.target.closest('.stop');if(!g)return;openStop(+g.dataset.k)});
+
+function progress(){
+  const n=stars();
+  $('cnt').innerHTML=`${I('star')} ${n} / ${N}`;
+  $('barFill').style.width=(n/N*100).toFixed(1)+'%';
+  $('doneKm').textContent=fmt(st.walked);
+  $('ofKm').textContent=watch!==null?'ar GPS':(st.walked>0?'saglabāts':'ieslēdz GPS');
+  if(st.done[LAST]){$('nextLbl').innerHTML=I('star')+' Gatavs!';$('nextM').innerHTML=I('cup');$('nextT').textContent='Dārgums atrasts';}
+  else if(st.sel===null){$('nextLbl').innerHTML=I('target')+' Līdz';$('nextM').innerHTML=I('target');$('nextT').textContent='izvēlies vietu kartē';}
+  else{$('nextLbl').innerHTML=I(STOPS[st.sel].car?'car':'target')+' '+esc(STOPS[st.sel].n);
+    if(inMap()){const d=dist(me,STOPS[st.sel].p);$('nextM').textContent=d<25?'Klāt!':fmt(d);$('nextT').textContent=d<25?'':STOPS[st.sel].car&&d>1500?'ar mašīnu':`~${mins(d)} min taisni`}
+    else{$('nextM').innerHTML=I('pin');$('nextT').textContent=watch!==null?'meklēju…':'ieslēdz GPS'}}
+  $('hint').innerHTML=st.done[LAST]?'':open()?`${I('cup')} <b>${esc(A.prize)} ir atvērta!</b> Ejiet pēc dārguma`:`${I('target')} Izvēlies jebkuru vietu kartē · vēl <b>${left()} ${I('star')}</b> līdz ${I('cup')}`;
+  if(st.done[LAST])$('hint').hidden=true;else $('hint').hidden=false;
+  dbg();
+  if($('finalCnt'))$('finalCnt').innerHTML=`${I('star')} ${n} / ${N}`;
+}
+
+/* stop sheet: one step at a time */
+let cur=null,shot=null;
+function view(v){['shPick','shPrev','shDone','shErr'].forEach(id=>$(id).hidden=id!==v)}
+function openStop(k){
+  sfx.tap();
+  if(k===LAST&&!open()){$('lockTxt').innerHTML=`vēl ${left()} ${I('star')}`;$('lockOv').hidden=false;sfx.soft();return}
+  if(k===LAST&&st.done[LAST]){showFinal();return}
+  st.sel=k;save();drawMap();progress();
+  cur=k;shot=null;
+  $('shNum').innerHTML=k===LAST?I('gift')+' Dārgums':STOPS[k].car?I('car')+` ${k+1}. vieta · ar mašīnu`:`${k+1}. vieta`;
+  $('shTitle').textContent=STOPS[k].n;$('shClue').textContent=st.texts[k];
+  $('shSay').hidden=!hasClip(k);
+  if(st.done[k]&&pics[k]){$('shDoneImg').src=thumbs[k];view('shDone')}else view('shPick');
+  $('sheet').hidden=false;
+  if(hasClip(k)&&!st.done[k])playClip(k);
+}
+function closeSheet(){$('sheet').hidden=true;stopClip();cur=null;shot=null}
+$('shX').addEventListener('click',closeSheet);
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+$('shSay').addEventListener('click',()=>toggleClip(cur));
+async function gotFile(e){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||cur===null)return;
+  const b=await shrink(f);if(!b){view('shErr');return}
+  shot=b;$('shImg').src=URL.createObjectURL(b);view('shPrev');sfx.tap()}
+$('inCam').addEventListener('change',gotFile);$('inGal').addEventListener('change',gotFile);
+$('shRe').addEventListener('click',()=>{shot=null;view('shPick')});
+$('shRedo').addEventListener('click',()=>view('shPick'));
+$('shErrBtn').addEventListener('click',()=>view('shPick'));
+$('shOk').addEventListener('click',async()=>{if(!shot||cur===null)return;const k=cur,was=st.done[k];
+  await putPic(k,shot);st.done[k]=true;save();popK=k;closeSheet();
+  if(k===LAST){st.sel=null;save();drawMap();progress();party();return}
+  if(was){sfx.soft();drawMap();progress();return}
+  const n=stars();st.sel=null;save();drawMap();progress();
+  $('cnt').classList.remove('bump');void $('cnt').offsetWidth;$('cnt').classList.add('bump');
+  $('ovCnt').innerHTML=`${I('star')} ${n} / ${N}`;$('starOv').hidden=false;sfx.star(n);
+  starNext=open()?'unlock':null});
+let starNext=null;
+$('bigStar').addEventListener('click',()=>{$('starOv').hidden=true;sfx.tap();
+  if(starNext==='unlock'){starNext=null;const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;$('unlTxt').textContent=A.prize+' ir atvērta!';$('unlIc').innerHTML=ic('lock');$('unlOv').hidden=false;setTimeout(()=>{$('unlIc').innerHTML=ic('unlock');sfx.unlock()},500);setTimeout(()=>{$('unlIc').innerHTML=ic('cup')},1300)}
+  else document.querySelector('.map').scrollIntoView({behavior:'smooth',block:'center'})});
+$('unlOk').addEventListener('click',()=>{$('unlOv').hidden=true;st.sel=LAST;save();burst=true;drawMap();progress();document.querySelector('.map').scrollIntoView({behavior:'smooth',block:'center'})});
+$('lockOk').addEventListener('click',()=>{$('lockOv').hidden=true});
+$('lockOv').addEventListener('click',e=>{if(e.target.id==='lockOv')$('lockOv').hidden=true});
+
+/* intro, once */
+function showIntro(){$('introTxt').textContent=st.intro||INTRO;$('introSay').hidden=!hasClip('i');$('introOv').hidden=false}
+$('introSay').addEventListener('click',()=>toggleClip('i'));
+$('introGo').addEventListener('click',()=>{ac();sfx.tap();stopClip();$('introOv').hidden=true;st.seen=true;save()});
+
+/* finish: party, collage, then cocoa */
+function party(){
+  sfx.party();
+  const d=document.createElement('div');d.className='party';d.setAttribute('role','status');
+  const cols=['#ffc83d','#ff5fc8','#4dc3ff','#7be07b','#fff'];let h='<b>Dārgums atrasts!</b>';
+  for(let k=0;k<110;k++)h+=`<i style="left:${Math.random()*100}%;background:${cols[k%5]};animation-duration:${2.5+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s"></i>`;
+  for(let k=0;k<14;k++)h+=`<s style="left:${8+Math.random()*84}%;top:${6+Math.random()*50}%;animation-delay:${(k*.25).toFixed(2)}s;color:${['#ffc83d','#ff5fc8','#4dc3ff','#fff'][k%4]}"><svg viewBox="0 0 24 24" width="40" height="40"><use href="#i-${k%2?'star':'spark'}"/></svg></s>`;
+  d.innerHTML=h;document.body.appendChild(d);let gone=false;const close=()=>{if(gone)return;gone=true;d.remove();showFinal()};d.addEventListener('click',close);setTimeout(close,6500);
+}
+function showFinal(){render();$('final').scrollIntoView({behavior:'smooth',block:'start'})}
+
+const cup={level:100,cream:false,mallows:0,sprinkles:false,stir:0};
+function drawMug(anim){
+  const top=95,bot=250,lvl=cup.level,y=bot-(bot-top)*lvl/100;
+  const sw=anim==='stir';
+  let h=`<defs><linearGradient id="cc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5603a"/><stop offset="1" stop-color="#5a2e18"/></linearGradient>
+  <clipPath id="in"><path d="M78 92h144l-8 150q-2 16-18 16h-92q-16 0-18-16z"/></clipPath></defs>`;
+  if(lvl>0)h+=`<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path class="steam" d="M120 70q-10-15 0-30t0-30"/><path class="steam b" d="M150 66q-10-15 0-30t0-30"/><path class="steam c" d="M180 70q-10-15 0-30t0-30"/></g>`;
+  h+=`<ellipse cx="150" cy="272" rx="98" ry="12" fill="#000" opacity=".3"/>`;
+  h+=`<g clip-path="url(#in)">`;
+  if(lvl>0){h+=`<rect x="60" y="${y}" width="180" height="${bot+20-y}" fill="url(#cc)"/><ellipse ${sw?'class="swirl"':''} cx="150" cy="${y}" rx="72" ry="9" fill="#b9714a"/>`;
+    if(sw)h+=`<path class="swirl" d="M120 ${y}q30-6 60 0" stroke="#e0a07a" stroke-width="3" fill="none"/>`;
+    h+=`</g><g>`;
+    if(cup.cream&&lvl>30){h+=`<g class="bob">${[[110,0,20],[135,-8,24],[165,-6,22],[190,2,18],[150,-20,18]].map(([cx,dy,r])=>`<circle cx="${cx}" cy="${y+dy-6}" r="${r}" fill="#fffaf2"/>`).join('')}</g>`;
+      if(cup.sprinkles)for(let k=0;k<18;k++)h+=`<rect x="${100+(k*37)%100}" y="${y-30+(k*13)%22}" width="7" height="3" rx="1.5" fill="${['#ff5fc8','#ffc83d','#4dc3ff','#7be07b','#e0384f'][k%5]}" transform="rotate(${k*40} ${104+(k*37)%100} ${y-28+(k*13)%22})"/>`}
+    for(let k=0;k<cup.mallows;k++){const mx=96+((k*53)%108),my=y-(cup.cream&&lvl>30?24:4)-(k%3)*6;h+=`<rect class="bob" x="${mx}" y="${my}" width="18" height="15" rx="5" fill="${k%2?'#ffd6ec':'#fff'}" stroke="#e8c4d8" style="animation-delay:-${k*.3}s"/>`}
+    if(cup.sprinkles&&!(cup.cream&&lvl>30))for(let k=0;k<14;k++)h+=`<circle cx="${92+(k*29)%116}" cy="${y-1}" r="2.5" fill="${['#ff5fc8','#ffc83d','#4dc3ff','#7be07b'][k%4]}"/>`}
+  h+=`</g>`;
+  h+=`<path d="M78 92h144l-8 150q-2 16-18 16h-92q-16 0-18-16z" fill="rgba(255,255,255,.10)" stroke="#e8eaff" stroke-width="5"/>
+  <path d="M222 120q46 0 44 46t-50 46" fill="none" stroke="#e8eaff" stroke-width="12" stroke-linecap="round"/>
+  <path d="M90 104l-4 120" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".35"/>
+  <g fill="#fff" opacity=".85">${[[110,175],[190,150],[150,225]].map(([x,yy])=>`<path d="M${x} ${yy-9}v18M${x-8} ${yy-5}l16 10M${x-8} ${yy+5}l16-10" stroke="#fff" stroke-width="2.5"/>`).join('')}</g>`;
+  h+=`<g class="${sw?'stir':''}"><path d="M196 214L206 40q2-26 24-24t18 26" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M196 214L206 40q2-26 24-24t18 26" fill="none" stroke="#e0384f" stroke-width="11" stroke-linecap="butt" stroke-dasharray="10 10"/></g>`;
+  h+=`<text x="150" y="292" text-anchor="middle" fill="#ffc83d" style="font:900 16px Nunito,sans-serif">★ PRIECĪGUS ZIEMASSVĒTKUS ★</text>`;
+  $('mug').innerHTML=h;
+  $('sipTxt').textContent=lvl<=0?'Mmm! Kakao izdzerts!':lvl<100?`Krūzē vēl ${lvl}%`:'Dārgums – karsts kakao! Pieskaries krūzei!';
+  const d=document.querySelector('.drink span');if(d)d.textContent=lvl<=0?'Ieliet vēl':'Iedzert malku';
+}
+function cocoaAct(a){
+  if(a==='sip'){if(cup.level<=0){cup.level=100;cup.cream=false;cup.mallows=0;cup.sprinkles=false}else cup.level=Math.max(0,cup.level-20)}
+  if(a==='cream'){cup.cream=true;if(cup.level<40)cup.level=100}
+  if(a==='mallow'){cup.mallows=Math.min(8,cup.mallows+2);if(cup.level<=0)cup.level=100}
+  if(a==='sprinkle')cup.sprinkles=true;
+  drawMug(a==='stir'?'stir':'');
+}
+document.querySelector('.cbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cocoaAct(b.dataset.a)});
+$('mug').addEventListener('click',()=>cocoaAct('sip'));
+
+function album(){
+  const el=$('album');
+  el.innerHTML='<h3>Detektīvu kolāža</h3><img id="colImg" class="colimg" alt="Kolāža ar visām bildēm" hidden><button class="again" id="colBtn" type="button" style="margin-top:0"><svg class="ic"><use href="#i-save"/></svg> <span>Saglabāt kolāžu</span></button><p class="info" id="colTxt" style="margin:0">Taisu kolāžu…</p>';
+  buildCol();
+}
+async function shareFiles(files,t,title){
+  let framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
+  if(framed){t.textContent='Šajā logā nevar saglabāt. Atver spēli savā saitē (Netlify) vai turi pirkstu uz kolāžas.';return}
+  try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title});t.textContent='Gatavs! Izvēlies "Saglabāt attēlu" 📸';return}}
+  catch(e){if(e&&e.name==='AbortError'){t.textContent='Atcelts';return}}
+  try{for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,400))}
+    t.textContent='Lejupielādēts 📥'}catch(e){t.textContent='Šeit nevar saglabāt. Turi pirkstu uz bildes un saglabā to.'}
+}
+const loadImg=b=>new Promise(res=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=u});
+function colStar(g,x,y,R,col){g.fillStyle=col;g.beginPath();for(let k=0;k<10;k++){const a=Math.PI/5*k-Math.PI/2,d=k%2?R*.45:R;g.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)}g.closePath();g.fill()}
+async function makeCollage(o){
+  const Wd=1080,Ht=1350,c=document.createElement('canvas');c.width=Wd;c.height=Ht;const g=c.getContext('2d');
+  try{await Promise.all([document.fonts.load('900 70px Nunito'),document.fonts.load('800 34px Nunito')])}catch(e){}
+  const F=(w,s)=>w+' '+s+'px Nunito, system-ui, sans-serif';
+  const gr=g.createLinearGradient(0,0,0,Ht);gr.addColorStop(0,o.bg1);gr.addColorStop(1,o.bg2);g.fillStyle=gr;g.fillRect(0,0,Wd,Ht);
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<70;i++){g.fillStyle='rgba(255,255,255,'+(.15+rnd()*.4).toFixed(2)+')';g.beginPath();g.arc(rnd()*Wd,rnd()*Ht,1+rnd()*2.2,0,Math.PI*2);g.fill()}
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
+  g.strokeStyle=o.gold;g.lineWidth=10;rr(26,26,Wd-52,Ht-52,40);g.stroke();g.lineWidth=2;rr(44,44,Wd-88,Ht-88,28);g.stroke();
+  g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle=o.gold;g.shadowColor=o.gold;g.shadowBlur=24;
+  o.title.forEach((ln,i)=>{g.font=F(900,o.fs);g.fillText(ln,Wd/2,o.ty+i*o.fs*1.08)});g.shadowBlur=0;
+  const d=new Date(),ds=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()+'.';
+  g.fillStyle=o.ink;g.font=F(800,34);g.fillText(ds,Wd/2,o.dy);
+  const m=o.margin,gap=16,cell=(Wd-2*m-2*gap)/3;
+  const rows=Math.ceil(o.pics.length/3),oy=(3-rows)*(cell+gap)/2;
+  for(let k=0;k<o.pics.length;k++){const x=m+(k%3)*(cell+gap),y=o.gy+oy+Math.floor(k/3)*(cell+gap);
+    const im=o.pics[k]?await loadImg(o.pics[k]):null;
+    g.save();rr(x,y,cell,cell,22);g.clip();g.fillStyle=o.tile;g.fillRect(x,y,cell,cell);
+    if(im){const sc=Math.max(cell/im.width,cell/im.height),w=im.width*sc,h=im.height*sc;g.drawImage(im,x+(cell-w)/2,y+(cell-h)/2,w,h)}
+    else colStar(g,x+cell/2,y+cell/2,cell*.24,o.gold);
+    g.restore();g.strokeStyle=o.gold;g.lineWidth=4;rr(x,y,cell,cell,22);g.stroke();
+    if(im){g.fillStyle=o.gold;g.beginPath();g.arc(x+36,y+36,23,0,Math.PI*2);g.fill();g.fillStyle=o.bg1;g.font=F(900,26);g.textBaseline='middle';g.fillText(String(k+1),x+36,y+37);g.textBaseline='alphabetic'}
+  }
+  g.fillStyle=o.gold;g.font=F(900,40);g.fillText(o.footer,Wd/2,o.fy);
+  return await new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',.9));
+}
+let colBlob=null,colRun=0;
+async function buildCol(){const run=++colRun;colBlob=null;
+  const b=await makeCollage({title:['GAISMAS DETEKTĪVI'],fs:80,ty:150,dy:212,gy:258,margin:60,fy:1282,footer:AREA==='kauguri'?'★ KAUGURI · SLOKA · ĶEMERI ★':'★ DĀRGUMS ATRASTS ★',bg1:'#0b0e3c',bg2:'#1c1f6b',gold:'#ffc83d',ink:'#f3f1ff',tile:'#12164a',pics:STOPS.map((_,k)=>pics[k]||null)});
+  if(run!==colRun||!$('colImg'))return;colBlob=b;$('colImg').src=URL.createObjectURL(b);$('colImg').hidden=false;$('colTxt').textContent='';}
+$('album').addEventListener('click',e=>{if(e.target.closest('#colBtn')){if(!colBlob){$('colTxt').textContent='Kolāža vēl taisās…';return}shareFiles([new File([colBlob],'gaismas-detektivi-kolaza.jpg',{type:'image/jpeg'})],$('colTxt'),'Gaismas detektīvi')}});
+
+let finalShown=false;
+function render(){
+  const fin=st.done[LAST];
+  $('final').hidden=!fin;
+  if(fin){$('finalTxt').textContent=FINAL;if(!finalShown){finalShown=true;drawMug();album()}}else finalShown=false;
+  drawMap();progress();
+}
+
+/* GPS: live position, footprint trail, walked distance */
+let watch=null,trailT=0;
+const lastPt=()=>{for(let i=st.trail.length-1;i>=0;i--)if(st.trail[i])return st.trail[i];return null};
+function onPos(p){
+  const c=p.coords,pt=[(c.longitude-23.79)*1e5,(c.latitude-56.96)*1e5],now=p.timestamp||Date.now();
+  lastFix={acc:c.accuracy,t:Date.now()};gpsErrCode=null;$('gpsErr').hidden=true;
+  if(!(c.accuracy<=100)){dbg();return}
+  me=pt;meAcc=c.accuracy;
+  $('gpsTxt').textContent=inMap()?'zilais punkts = jūs':'';
+  if(inMap()&&!nearInset()&&c.accuracy<=35){
+    const L=lastPt(),r=[Math.round(pt[0]*10)/10,Math.round(pt[1]*10)/10];
+    if(!L){st.trail.push(r);trailT=now;save()}
+    else{const d=dist(L,pt),need=Math.max(8,c.accuracy*.6);
+      if(d>=need){const dt=trailT?(now-trailT)/1000:0;
+        const jump=trailT?d/Math.max(dt,1)>7:d>150;
+        if(jump)st.trail.push(null);else st.walked+=d;
+        st.trail.push(r);trailT=now;
+        if(st.trail.length>3000)st.trail.splice(0,st.trail.length-3000);save()}}
+  }
+  drawMap();progress();
+}
+let gpsErrCode=null;
+function onErr(err){gpsErrCode=err&&err.code;
+  /* 1 = no permission: stop. 2/3 = a missed reading: the watch keeps going, so only show the retry after 20 s without a position */
+  if(gpsErrCode===1){stopGps(false);$('gpsErr').hidden=false}
+  else if(!lastFix||Date.now()-lastFix.t>20000)$('gpsErr').hidden=false;
+  dbg()}
+function startGps(){
+  $('gpsErr').hidden=true;
+  if(!('geolocation' in navigator)){$('gpsErr').hidden=false;return}
+  $('gpsTxt').textContent='meklēju…';
+  try{watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:30000});st.gps=true;save();$('gpsBtn').querySelector('span').textContent='Izslēgt'}
+  catch(e){$('gpsErr').hidden=false}
+  progress();
+}
+function stopGps(user){try{if(watch!==null)navigator.geolocation.clearWatch(watch)}catch(e){}watch=null;me=null;trailT=0;$('away').hidden=true;$('gpsBtn').querySelector('span').textContent='Rādīt, kur esmu';$('gpsTxt').textContent='';if(user){st.gps=false;save()}drawMap();progress()}
+$('gpsBtn').addEventListener('click',()=>{ac();if(watch!==null)stopGps(true);else startGps()});
+$('gpsRetry').addEventListener('click',()=>{sfx.tap();if(watch!==null){try{navigator.geolocation.clearWatch(watch)}catch(e){}watch=null}startGps()});
+function dbg(){const el=$('gpsDbg');if(!el)return;
+  if(watch===null&&!lastFix){el.textContent='GPS izslēgts · noiets '+fmt(st.walked)+' · pēdiņas '+st.trail.filter(Boolean).length;return}
+  if(gpsErrCode===1&&watch===null){el.textContent='GPS kļūda 1 (nav atļaujas pārlūkā)';return}
+  el.textContent=(lastFix?'±'+Math.round(lastFix.acc)+' m · pirms '+Math.round((Date.now()-lastFix.t)/1000)+' s':'gaidu…')+(me?(inMap()?' · kartē':' · ārpus Majoriem'):'')+' · noiets '+fmt(st.walked)+' · pēdiņas '+st.trail.filter(Boolean).length}
+setInterval(()=>{if(!$('parent').hidden)dbg()},2000);
+
+/* parent panel at #vecakiem: texts, voice clips, restart */
+let rec=null,recK=null;
+function arow(k){const has=!!auds[k],on=recK===k&&rec;
+  return `<div class="arow"><button type="button" class="${on?'rec':''}" data-rec="${k}">${on?I('stop')+' Apturēt':I('mic')+' '+(has?'Ierakstīt no jauna':'Ierakstīt balsi')}</button>${has||packed(k)?`<button type="button" data-play="${k}">${I('play')} Klausīties</button>`:''}${has?`<button type="button" data-del="${k}" aria-label="Dzēst">${I('trash')}</button>`:''}<span id="as${k}">${on?'Ieraksta…':has?'Ir ieraksts ✓':packed(k)?'Spēlē ielikts ieraksts':''}</span></div>`}
+function rows(){
+  $('rowIntro').innerHTML=`<textarea id="ti">${esc(st.intro||INTRO)}</textarea>${arow('i')}`;
+  $('rows').innerHTML=STOPS.map((s,i)=>`<div class="row"><h4>${i+1}. ${esc(s.n)}</h4><textarea id="t${i}">${esc(st.texts[i])}</textarea>${arow(i)}</div>`).join('');
+}
+$('parent').addEventListener('input',e=>{const id=e.target.id;if(id==='ti'){st.intro=e.target.value;save();return}const m=id.match(/^t(\d+)$/);if(m){st.texts[+m[1]]=e.target.value;save();if(cur===+m[1])$('shClue').textContent=e.target.value}});
+$('parent').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  const key=v=>v==='i'?'i':+v;
+  if(b.dataset.rec!==undefined){const k=key(b.dataset.rec);
+    if(rec){try{rec.stop()}catch(x){}return}
+    try{const s=await navigator.mediaDevices.getUserMedia({audio:true});const chunks=[];rec=new MediaRecorder(s);recK=k;
+      rec.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data)};
+      rec.onstop=async()=>{s.getTracks().forEach(t=>t.stop());const type=(rec&&rec.mimeType)||'audio/mp4';rec=null;const kk=recK;recK=null;if(chunks.length)await putAud(kk,new Blob(chunks,{type}));rows()};
+      rec.start();rows()}
+    catch(x){rec=null;recK=null;const sp=$('as'+k);if(sp)sp.textContent='Atļauj mikrofonu pārlūkā'}}
+  if(b.dataset.play!==undefined)playClip(key(b.dataset.play));
+  if(b.dataset.del!==undefined){await putAud(key(b.dataset.del),null);rows()}
+});
+let armed=false;
+const restart=async()=>{Object.assign(cup,{level:100,cream:false,mallows:0,sprinkles:false});st.done=Array(N).fill(false);st.trail=[];st.walked=0;st.sel=null;trailT=0;save();await clearPics();finalShown=false;render();window.scrollTo({top:0,behavior:'smooth'})};
+$('resetBtn').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='Spied vēlreiz';setTimeout(()=>{armed=false;e.target.textContent='Sākt spēli no sākuma'},3000);return}
+  armed=false;e.target.textContent='Sākt spēli no sākuma';restart()});
+let again=false;
+$('againBtn').addEventListener('click',e=>{if(!again){again=true;const sp=$('againBtn').querySelector('span');sp.textContent='Bildes pazudīs! Spied vēlreiz';setTimeout(()=>{again=false;sp.textContent='Spēlēt vēlreiz'},3000);return}
+  again=false;$('againBtn').querySelector('span').textContent='Spēlēt vēlreiz';restart()});
+$('textsBtn').addEventListener('click',()=>{st.texts=STOPS.map(s=>s.t);st.intro='';save();rows()});
+const showP=()=>{$('parent').hidden=location.hash!=='#vecakiem';dbg()};showP();addEventListener('hashchange',showP);
+
+/* place choice */
+const I=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+function showAreas(){
+  $('areaList').innerHTML=Object.entries(AREAS).map(([id,a])=>`<button class="acard" type="button" data-area="${id}">${I(id==='kauguri'?'car':'feet')}<span><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></span></button>`).join('');
+  $('areaOv').hidden=false}
+$('areaList').addEventListener('click',e=>{const b=e.target.closest('[data-area]');if(!b)return;try{localStorage.setItem('gaismas-area',b.dataset.area)}catch(x){}location.reload()});
+$('areaBtn').addEventListener('click',()=>{sfx.tap();showAreas()});
+$('areaName').textContent=A.name;$('pInfo').textContent=A.info;$('awayTxt').textContent=A.away;
+/* send the recordings, so they can be packed into the game for everyone */
+$('expBtn').addEventListener('click',async()=>{const t=$('expTxt');const ks=['i',...STOPS.map((_,i)=>i)].filter(k=>auds[k]);
+  if(!ks.length){t.textContent=' Nav ierakstu';return}
+  const ext=b=>/mp4|m4a|aac/.test(b.type)?'m4a':/ogg/.test(b.type)?'ogg':/webm/.test(b.type)?'webm':'m4a';
+  const files=ks.map(k=>new File([auds[k]],`${AREA||'majori'}-${k==='i'?'ievads':k+1}.${ext(auds[k])}`,{type:auds[k].type||'audio/mp4'}));
+  await shareFiles(files,t,'Gaismas detektīvi balsis')});
+let sk='';for(let k=0;k<40;k++)sk+=`<i style="left:${(k*37)%100}%;top:${(k*53)%100}%;animation-delay:-${(k*.7)%3}s;opacity:${.3+(k%4)*.15}"></i>`;$('sky').innerHTML=sk;
+render();rows();
+loadAll().then(()=>{render();rows();if(!AREA)showAreas();else if(!st.seen)showIntro()});
+if(st.gps)startGps();
+}
+</script>
+</body>
+</html>
